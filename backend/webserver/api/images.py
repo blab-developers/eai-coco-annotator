@@ -5,6 +5,7 @@ from flask import send_file
 from mongoengine.errors import NotUniqueError
 
 from ..util import query_util, coco_util
+from ..util.thumbnails import generate_thumbnail
 from database import (
     ImageModel,
     DatasetModel,
@@ -101,6 +102,7 @@ class Images(Resource):
             db_image = ImageModel.create_from_path(path, dataset_id).save()
         except NotUniqueError:
             db_image = ImageModel.objects.get(path=path)
+        generate_thumbnail(db_image)
         return db_image.id
 
 

@@ -1,5 +1,6 @@
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
+from watchdog.observers.polling import PollingObserver
 
 from config import Config
 from database import ImageModel
@@ -65,6 +66,6 @@ class ImageFolderHandler(FileSystemEventHandler):
 
 
 def run_watcher():
-    observer = Observer()
+    observer = PollingObserver() if Config.FILE_WATCHER_POLLING else Observer()
     observer.schedule(ImageFolderHandler(), Config.DATASET_DIRECTORY, recursive=True)
     observer.start()

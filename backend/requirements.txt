@@ -25,3 +25,7 @@ h5py
 imgaug
 IPython[all]
 jupyter
+# eventlet 0.24.1 only resolves names with dnspython 1.x: with 2.x every lookup, MongoDB's included, times out
+dnspython<2
+# celery 4.2.2's MongoDB result backend calls Collection.ensure_index and save, which pymongo 4 removed
+pymongo<4

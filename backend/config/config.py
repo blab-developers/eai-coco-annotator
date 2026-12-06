@@ -19,6 +19,9 @@ class Config:
 
     ### File Watcher
     FILE_WATCHER = True
+    # inotify sends no events for files created on a bind mount from a Windows or macOS host (Podman or Docker Desktop):
+    # there the watcher must poll the directory tree instead. Polling is slower, so it is an explicit choice.
+    FILE_WATCHER_POLLING = get_bool("FILE_WATCHER_POLLING", False)
     # Directory names the file watcher and the dataset scan skip (".thumbnail" is ImageModel.THUMBNAIL_DIRECTORY)
     IGNORE_DIRECTORIES = [".thumbnail", "_settings"]
 

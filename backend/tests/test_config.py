@@ -51,3 +51,13 @@ def test_gunicorn_takes_worker_connections_from_config(config_module):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.worker_connections == config_module.Config.WORKER_CONNECTIONS
+
+
+@pytest.mark.parametrize("value, expected", [(None, False), ("false", False), ("true", True), ("1", True)])
+def test_file_watcher_polls_only_when_asked(config_module, monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv("FILE_WATCHER_POLLING", raising=False)
+    else:
+        monkeypatch.setenv("FILE_WATCHER_POLLING", value)
+    module = importlib.reload(config_module)
+    assert module.Config.FILE_WATCHER_POLLING is expected
