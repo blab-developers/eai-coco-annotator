@@ -1,7 +1,9 @@
 # Backend environment docker image
 FROM tensorflow/tensorflow:1.14.0-gpu-py3
 
-RUN apt-get update
+# The base image ships NVIDIA apt sources whose signing key has since been rotated, so apt-get update fails on them.
+# Nothing here installs from them: the CUDA runtime is already in the base image.
+RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list && apt-get update
 RUN apt-get install -y git
 
 WORKDIR /workspace/
