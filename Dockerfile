@@ -25,8 +25,8 @@ RUN git clone --single-branch --depth 1 https://github.com/matterport/Mask_RCNN.
 RUN cd /tmp/maskrcnn && python3 setup.py install
 
 # Install DEXTR
-RUN git clone --single --depth 1 https://github.com/jsbroks/dextr-keras.git /tmp/dextr && \
-    pip install --no-cache-dir --no-deps /tmp/dextr
+COPY ./backend/requirements-dextr.txt /workspace/
+RUN pip install --no-cache-dir --no-deps -r requirements-dextr.txt
 
 RUN apt-get -y -o Dpkg::Options::="--force-confmiss" install --reinstall netbase && rm -rf /var/lib/apt/lists/*
 
@@ -55,6 +55,9 @@ RUN python set_path.py
 
 COPY --from=build-stage /workspace/client/dist /workspace/dist
 
+# The release the image shows (config.get_tag): the fork commit, passed as --build-arg COCO_ANNOTATOR_TAG=<commit>.
+ARG COCO_ANNOTATOR_TAG
+ENV COCO_ANNOTATOR_TAG=$COCO_ANNOTATOR_TAG
 ENV FLASK_ENV=production
 ENV DEBUG=false
 
