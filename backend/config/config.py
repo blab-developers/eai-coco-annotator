@@ -1,6 +1,8 @@
 import os
 import subprocess
 
+from settings_values import read_secret
+
 
 def get_tag():
     result = subprocess.run(["git", "describe", "--abbrev=0", "--tags"], stdout=subprocess.PIPE)
@@ -44,7 +46,7 @@ class Config:
 
     MAX_CONTENT_LENGTH = os.getenv("MAX_CONTENT_LENGTH", 1 * 1024 * 1024 * 1024)  # 1GB
     MONGODB_HOST = os.getenv("MONGODB_HOST", "mongodb://database/flask")
-    SECRET_KEY = os.getenv("SECRET_KEY", "<--- CHANGE THIS KEY --->")
+    SECRET_KEY = read_secret("SECRET_KEY")
 
     LOG_LEVEL = 'debug'
     WORKER_CONNECTIONS = 1000
@@ -52,7 +54,7 @@ class Config:
     TESTING = os.getenv("TESTING", False)
 
     ### Workers
-    CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "amqp://user:password@messageq:5672//")
+    CELERY_BROKER_URL = read_secret("CELERY_BROKER_URL")
     CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "mongodb://database/flask")
 
     ### Dataset Options
