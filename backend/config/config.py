@@ -1,20 +1,12 @@
 import os
 import subprocess
 
-from settings_values import read_secret
+from settings_values import get_bool, read_secret
 
 
 def get_tag():
     result = subprocess.run(["git", "describe", "--abbrev=0", "--tags"], stdout=subprocess.PIPE)
     return str(result.stdout.decode("utf-8")).strip()
-
-def _get_bool(key, default_value):
-    if key in os.environ:
-        value = os.environ[key]
-        if value == 'True' or value == 'true' or value == '1':
-            return True
-        return False
-    return default_value
 
 class Config:
 
@@ -22,7 +14,7 @@ class Config:
     VERSION = get_tag()
 
     ### File Watcher
-    FILE_WATCHER = os.getenv("FILE_WATCHER", False)
+    FILE_WATCHER = get_bool("FILE_WATCHER", True)
     IGNORE_DIRECTORIES = ["_thumbnail", "_settings"]
 
     # Flask/Gunicorn
@@ -41,7 +33,7 @@ class Config:
     #       spawned to replace it.
     #
     SWAGGER_UI_JSONEDITOR = True
-    DEBUG = os.getenv("DEBUG", 'false').lower() == 'true'
+    DEBUG = get_bool("DEBUG", False)
     PRELOAD = False
 
     MAX_CONTENT_LENGTH = os.getenv("MAX_CONTENT_LENGTH", 1 * 1024 * 1024 * 1024)  # 1GB
@@ -51,7 +43,7 @@ class Config:
     LOG_LEVEL = 'debug'
     WORKER_CONNECTIONS = 1000
 
-    TESTING = os.getenv("TESTING", False)
+    TESTING = get_bool("TESTING", False)
 
     ### Workers
     CELERY_BROKER_URL = read_secret("CELERY_BROKER_URL")
@@ -62,8 +54,8 @@ class Config:
     INITIALIZE_FROM_FILE = os.getenv("INITIALIZE_FROM_FILE")
 
     ### User Options
-    LOGIN_DISABLED = _get_bool("LOGIN_DISABLED", False)
-    ALLOW_REGISTRATION = _get_bool('ALLOW_REGISTRATION', True)
+    LOGIN_DISABLED = get_bool("LOGIN_DISABLED", False)
+    ALLOW_REGISTRATION = get_bool('ALLOW_REGISTRATION', True)
 
     ### Models
     MASK_RCNN_FILE = os.getenv("MASK_RCNN_FILE", "")
