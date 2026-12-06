@@ -20,25 +20,25 @@ def test_an_empty_secret_file_raises(tmp_path):
         read_secret("CELERY_BROKER_URL", str(tmp_path))
 
 
-def test_file_watcher_is_on_when_unset(monkeypatch):
-    monkeypatch.delenv("FILE_WATCHER", raising=False)
-    assert get_bool("FILE_WATCHER", True) is True
+def test_boolean_takes_the_default_when_unset(monkeypatch):
+    monkeypatch.delenv("SOME_SWITCH", raising=False)
+    assert get_bool("SOME_SWITCH", True) is True
 
 
 @pytest.mark.parametrize("value", ["true", "True", "1", "yes", " YES "])
 def test_boolean_is_on_for_true_1_yes(monkeypatch, value):
-    monkeypatch.setenv("FILE_WATCHER", value)
-    assert get_bool("FILE_WATCHER", False) is True
+    monkeypatch.setenv("SOME_SWITCH", value)
+    assert get_bool("SOME_SWITCH", False) is True
 
 
 @pytest.mark.parametrize("value", ["false", "False", "0", "no", ""])
 def test_boolean_is_off_for_false_0_no_and_empty(monkeypatch, value):
-    monkeypatch.setenv("FILE_WATCHER", value)
-    assert get_bool("FILE_WATCHER", True) is False
+    monkeypatch.setenv("SOME_SWITCH", value)
+    assert get_bool("SOME_SWITCH", True) is False
 
 
 @pytest.mark.parametrize("value", ["maybe", "2", "on", "off", "tru"])
 def test_boolean_refuses_any_other_value(monkeypatch, value):
-    monkeypatch.setenv("FILE_WATCHER", value)
-    with pytest.raises(ValueError, match="FILE_WATCHER"):
-        get_bool("FILE_WATCHER", True)
+    monkeypatch.setenv("SOME_SWITCH", value)
+    with pytest.raises(ValueError, match="SOME_SWITCH"):
+        get_bool("SOME_SWITCH", True)

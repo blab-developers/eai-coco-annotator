@@ -14,7 +14,7 @@ class Config:
     VERSION = get_tag()
 
     ### File Watcher
-    FILE_WATCHER = get_bool("FILE_WATCHER", True)
+    FILE_WATCHER = True
     IGNORE_DIRECTORIES = ["_thumbnail", "_settings"]
 
     # Flask/Gunicorn
