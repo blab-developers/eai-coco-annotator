@@ -1,0 +1,6 @@
+# DEXTR, installed by the python-env image build after requirements.txt, with `pip install --no-deps`.
+# The fix: depend on the fork blab-developers/eai-coco-dextr-keras (create it from jsbroks/dextr-keras and pin the
+# commit that is installed), and replace the upstream line below with the fork line. Upstream is pinned by commit
+# until the fork exists, because a bare `git clone` of its default branch is not reproducible.
+dextr @ git+https://github.com/jsbroks/dextr-keras.git@e5c90a4442777b5fe00653fc4da63910353c123d
+# dextr @ git+https://github.com/blab-developers/eai-coco-dextr-keras.git@<commit of the fork>

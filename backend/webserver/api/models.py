@@ -20,7 +20,7 @@ else:
 
 DEXTR_LOADED = os.path.isfile(Config.DEXTR_FILE)
 if DEXTR_LOADED:
-    from ..util.dextr import model as dextr
+    from ..util.dextr_model import model as dextr
 else:
     logger.warning("DEXTR model is disabled.")
 

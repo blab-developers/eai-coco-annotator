@@ -1,4 +1,6 @@
 import subprocess
+
+from config import Config
 import requests
 
 
@@ -8,10 +10,6 @@ COMPARE = "https://api.github.com/repos/jsbroks/coco-annotator/compare/{}...{}"
 CURRENT_VERSION = ""
 LATEST_VERSION = ""
 
-
-def get_tag():
-    result = subprocess.run(["git", "describe", "--abbrev=0", "--tags"], stdout=subprocess.PIPE)
-    return str(result.stdout.decode("utf-8")).strip()
 
 
 def get_current():
@@ -31,7 +29,7 @@ class VersionControl:
 
         self.branch = get_branch()
         self.current_version = get_current()
-        self.tag = get_tag()
+        self.tag = Config.VERSION
 
         self.latest_version = self.get_latest()
         self.commits_behind = self.get_commits_behind()

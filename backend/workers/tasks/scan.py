@@ -5,7 +5,8 @@ from database import (
 )
 
 from celery import shared_task
-from ..socket import create_socket
+from config import Config
+from ..socket_emitter import create_socket
 from .thumbnails import thumbnail_generate_single_image
 
 import os
@@ -26,6 +27,8 @@ def scan_dataset(task_id, dataset_id):
 
     count = 0
     for root, dirs, files in os.walk(directory):
+
+        dirs[:] = [name for name in dirs if name not in Config.IGNORE_DIRECTORIES]
 
         try:
             youarehere = toplevel.index(root.split('/')[-1])

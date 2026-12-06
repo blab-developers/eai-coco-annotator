@@ -8,6 +8,11 @@ from .util.thumbnails import generate_thumbnail
 import re
 
 
+def is_ignored(path):
+    """Whether `path` lies inside one of Config.IGNORE_DIRECTORIES."""
+    return any(part in Config.IGNORE_DIRECTORIES for part in path.split("/"))
+
+
 class ImageFolderHandler(FileSystemEventHandler):
 
     PREFIX = "[File Watcher]"
@@ -18,6 +23,9 @@ class ImageFolderHandler(FileSystemEventHandler):
     def on_any_event(self, event):
 
         path = event.dest_path if event.event_type == "moved" else event.src_path
+
+        if is_ignored(path):
+            return
 
         if event.is_directory:
             # Listen to directory events as some file systems don't generate

@@ -16,7 +16,7 @@ import json
 import os
 
 from celery import shared_task
-from ..socket import create_socket
+from ..socket_emitter import create_socket
 from mongoengine import Q
 
 
