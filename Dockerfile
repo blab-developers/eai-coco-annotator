@@ -1,3 +1,6 @@
+# The image built from backend/Dockerfile (python-env), e.g. --build-arg PYTHON_ENV_IMAGE=coco-annotator:python-env
+ARG PYTHON_ENV_IMAGE
+
 FROM node:10 as build-stage
 
 WORKDIR /workspace/
@@ -14,7 +17,7 @@ ENV NODE_PATH=/workspace/node_modules
 WORKDIR /workspace/client
 RUN npm run build
 
-FROM jsbroks/coco-annotator:python-env
+FROM ${PYTHON_ENV_IMAGE}
 
 WORKDIR /workspace/
 COPY ./backend/ /workspace/
