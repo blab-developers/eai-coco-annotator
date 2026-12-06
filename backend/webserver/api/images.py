@@ -2,7 +2,8 @@ from flask_restplus import Namespace, Resource, reqparse
 from flask_login import login_required, current_user
 from werkzeug.datastructures import FileStorage
 from flask import send_file
-from mongoengine.errors import NotUniqueError
+from mongoengine.errors import DoesNotExist, NotUniqueError
+from werkzeug.utils import secure_filename
 
 from ..util import query_util, coco_util
 from ..util.thumbnails import generate_thumbnail
@@ -84,10 +85,13 @@ class Images(Resource):
         dataset_id = args['dataset_id']
         try:
             dataset = DatasetModel.objects.get(id=dataset_id)
-        except:
+        except DoesNotExist:
             return {'message': 'dataset does not exist'}, 400
         directory = dataset.directory
-        path = os.path.join(directory, image.filename)
+        filename = secure_filename(image.filename)
+        if not filename:
+            return {'message': 'invalid file name'}, 400
+        path = os.path.join(directory, filename)
 
         if os.path.exists(path):
             return {'message': 'file already exists'}, 400
