@@ -23,7 +23,6 @@ RUN cd /tmp/maskrcnn && python3 setup.py install
 
 # Install DEXTR
 RUN git clone --single --depth 1 https://github.com/jsbroks/dextr-keras.git /tmp/dextr && \
-    cd /tmp/dextr && \
-    python setup.py install
+    pip install --no-cache-dir /tmp/dextr
 
 RUN apt-get -y -o Dpkg::Options::="--force-confmiss" install --reinstall netbase
