@@ -1,10 +1,20 @@
-version: "3"
+# Development stack: the source is mounted from the working tree. Secrets are files, never environment variables:
+# create ./.secrets first (docs/secrets.md).
+version: "3.7"
 volumes:
   mongodb_data:
     external: false
 networks:
   cocoannotator:
     external: false
+
+secrets:
+  secret_key:
+    file: ./.secrets/secret_key
+  celery_broker_url:
+    file: ./.secrets/celery_broker_url
+  rabbitmq_default_user:
+    file: ./.secrets/rabbitmq_default_user.conf
 
 services:
   frontend:
@@ -24,9 +34,10 @@ services:
     container_name: annotator_webserver
     build:
       context: .
-      dockerfile: ./backend/webserver/Dockerfile
+      dockerfile: ./Dockerfile
     ports:
       - 5000:5000
+    secrets: [secret_key, celery_broker_url]
     volumes:
       - "./backend/config:/workspace/config"
       - "./backend/webserver:/workspace/webserver"
@@ -66,7 +77,9 @@ services:
     container_name: annotator_workers
     build:
       context: .
-      dockerfile: ./backend/workers/Dockerfile
+      dockerfile: ./Dockerfile
+    command: celery -A workers worker -l info
+    secrets: [secret_key, celery_broker_url]
     volumes:
       - "./backend/config:/workspace/config"
       - "./backend/webserver:/workspace/webserver"
@@ -94,11 +107,11 @@ services:
     networks:
       - cocoannotator
   messageq:
-    image: rabbitmq:3
+    image: rabbitmq:3.13-alpine
     container_name: annotator_message_q
-    environment:
-      - RABBITMQ_DEFAULT_USER=user
-      - RABBITMQ_DEFAULT_PASS=password
+    secrets:
+      - source: rabbitmq_default_user
+        target: /etc/rabbitmq/conf.d/20-default-user.conf
     ports:
       - 5672:5672
     networks:

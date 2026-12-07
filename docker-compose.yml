@@ -1,4 +1,6 @@
-version: "3"
+# COCO Annotator: the webserver and the workers are one image (this repository's Dockerfile, built once); the command
+# chooses the role. Its secrets are files, never environment variables: create ./.secrets first (docs/secrets.md).
+version: "3.7"
 volumes:
   mongodb_data:
     external: false
@@ -7,15 +9,25 @@ networks:
   cocoannotator:
     external: false
 
+secrets:
+  secret_key:
+    file: ./.secrets/secret_key
+  celery_broker_url:
+    file: ./.secrets/celery_broker_url
+  rabbitmq_default_user:
+    file: ./.secrets/rabbitmq_default_user.conf
+
 services:
   webserver:
-    image: jsbroks/coco-annotator:webserver-stable
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    image: coco-annotator
     container_name: annotator_webclient
     restart: always
     ports:
       - "5000:5000"
-    environment:
-      - SECRET_KEY=RandomSecretKeyHere
+    secrets: [secret_key, celery_broker_url]
     volumes:
       - "./datasets:/datasets"
       - "./models:/models"
@@ -25,8 +37,10 @@ services:
     networks:
       - cocoannotator
   workers:
+    image: coco-annotator
     container_name: annotator_workers
-    image: jsbroks/coco-annotator:workers-stable
+    command: celery -A workers worker -l info
+    secrets: [secret_key, celery_broker_url]
     volumes:
       - "./datasets:/datasets"
     depends_on:
@@ -35,11 +49,11 @@ services:
     networks:
       - cocoannotator
   messageq:
-    image: rabbitmq:3.7.0
+    image: rabbitmq:3.13-alpine
     container_name: annotator_message_q
-    environment:
-      - RABBITMQ_DEFAULT_USER=user
-      - RABBITMQ_DEFAULT_PASS=password
+    secrets:
+      - source: rabbitmq_default_user
+        target: /etc/rabbitmq/conf.d/20-default-user.conf
     networks:
       - cocoannotator
   database:

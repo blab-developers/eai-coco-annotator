@@ -87,6 +87,8 @@ Several annotation tools are currently available, with most applications as a de
 
 For examples and more information check out the [wiki](https://github.com/jsbroks/coco-annotator/wiki).
 
+Secrets (the secret key, the broker URL and the RabbitMQ user) are read from files under `/run/secrets`, never from environment variables: see [docs/secrets.md](docs/secrets.md).
+
 # Demo
 
 | Login Information      |
