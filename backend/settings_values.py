@@ -1,4 +1,24 @@
 import os
+from pathlib import Path
+
+# Where the deployment mounts its secrets, one read-only file per secret. Tests point this at a temporary directory.
+SECRETS_DIRECTORY = Path("/run/secrets")
+
+
+def read_secret(name):
+    """The secret `name`: the content, stripped, of the file SECRETS_DIRECTORY/`name`.
+
+    A secret is never read from the environment and has no default, so a missing or empty file raises at start-up
+    instead of leaving the app running on a guessable value.
+    """
+    path = SECRETS_DIRECTORY / name
+    if not path.is_file():
+        raise FileNotFoundError("the secret file %s is missing" % path)
+    value = path.read_text().strip()
+    if not value:
+        raise ValueError("the secret file %s is empty" % path)
+    return value
+
 
 _TRUE = ("true", "1", "yes")
 _FALSE = ("false", "0", "no", "")

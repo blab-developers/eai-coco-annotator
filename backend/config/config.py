@@ -1,6 +1,6 @@
 import os
 
-from settings_values import get_bool
+from settings_values import get_bool, read_secret
 
 
 def get_tag():
@@ -43,7 +43,7 @@ class Config:
 
     MAX_CONTENT_LENGTH = os.getenv("MAX_CONTENT_LENGTH", 1 * 1024 * 1024 * 1024)  # 1GB
     MONGODB_HOST = os.getenv("MONGODB_HOST", "mongodb://database/flask")
-    SECRET_KEY = os.getenv("SECRET_KEY", "<--- CHANGE THIS KEY --->")
+    SECRET_KEY = read_secret("secret_key")
 
     LOG_LEVEL = 'debug'
     WORKER_CONNECTIONS = 1000
@@ -51,7 +51,7 @@ class Config:
     TESTING = get_bool("TESTING", False)
 
     ### Workers
-    CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "amqp://user:password@messageq:5672//")
+    CELERY_BROKER_URL = read_secret("celery_broker_url")
     CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "mongodb://database/flask")
 
     ### Dataset Options

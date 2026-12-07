@@ -1,6 +1,35 @@
 import pytest
 
-from settings_values import get_bool
+import settings_values
+from settings_values import get_bool, read_secret
+
+
+def test_secret_is_the_stripped_content_of_its_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_values, "SECRETS_DIRECTORY", tmp_path)
+    (tmp_path / "some_secret").write_text("from-the-file\n")
+    assert read_secret("some_secret") == "from-the-file"
+
+
+def test_secret_is_never_read_from_the_environment(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_values, "SECRETS_DIRECTORY", tmp_path)
+    monkeypatch.setenv("some_secret", "from-the-environment")
+    monkeypatch.setenv("SOME_SECRET", "from-the-environment")
+    monkeypatch.setenv("SOME_SECRET_FILE", str(tmp_path / "elsewhere"))
+    with pytest.raises(FileNotFoundError, match="some_secret"):
+        read_secret("some_secret")
+
+
+def test_a_missing_secret_file_raises(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_values, "SECRETS_DIRECTORY", tmp_path)
+    with pytest.raises(FileNotFoundError, match="some_secret"):
+        read_secret("some_secret")
+
+
+def test_an_empty_secret_file_raises(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings_values, "SECRETS_DIRECTORY", tmp_path)
+    (tmp_path / "some_secret").write_text("\n")
+    with pytest.raises(ValueError, match="empty"):
+        read_secret("some_secret")
 
 
 def test_boolean_takes_the_default_when_unset(monkeypatch):
