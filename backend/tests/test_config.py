@@ -1,0 +1,43 @@
+import importlib
+import importlib.util
+from pathlib import Path
+import sys
+
+import pytest
+
+
+@pytest.fixture
+def config_module():
+    sys.modules.pop("config.config", None)
+    yield importlib.import_module("config.config")
+    sys.modules.pop("config.config", None)
+
+
+@pytest.mark.parametrize("value", [None, "false", "0", "no", "", "true", "garbage"])
+def test_file_watcher_is_always_on_whatever_the_environment_says(config_module, monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv("FILE_WATCHER", raising=False)
+    else:
+        monkeypatch.setenv("FILE_WATCHER", value)
+    module = importlib.reload(config_module)
+    assert module.Config.FILE_WATCHER is True
+
+
+def test_tag_comes_from_the_build_environment_and_never_from_git(config_module, monkeypatch):
+    monkeypatch.setenv("COCO_ANNOTATOR_TAG", "v1.2.3")
+    assert config_module.get_tag() == "v1.2.3"
+    monkeypatch.delenv("COCO_ANNOTATOR_TAG")
+    assert config_module.get_tag() == "unknown"
+    assert not hasattr(config_module, "subprocess")
+
+
+def test_ignored_directories_name_the_thumbnail_directory(config_module):
+    assert ".thumbnail" in config_module.Config.IGNORE_DIRECTORIES
+
+
+def test_gunicorn_takes_worker_connections_from_config(config_module):
+    path = Path(__file__).resolve().parent.parent / "webserver" / "gunicorn_config.py"
+    spec = importlib.util.spec_from_file_location("gunicorn_config", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.worker_connections == config_module.Config.WORKER_CONNECTIONS

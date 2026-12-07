@@ -2,7 +2,7 @@
 from celery import shared_task
 from database import TaskModel
 
-from ..socket import create_socket
+from ..socket_emitter import create_socket
 
 
 @shared_task

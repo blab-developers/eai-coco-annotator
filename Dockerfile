@@ -55,6 +55,9 @@ RUN python set_path.py
 
 COPY --from=build-stage /workspace/client/dist /workspace/dist
 
+# The release the image shows (config.get_tag): the fork commit, passed as --build-arg COCO_ANNOTATOR_TAG=<commit>.
+ARG COCO_ANNOTATOR_TAG
+ENV COCO_ANNOTATOR_TAG=$COCO_ANNOTATOR_TAG
 ENV FLASK_ENV=production
 ENV DEBUG=false
 

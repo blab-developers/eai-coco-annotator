@@ -1,5 +1,5 @@
 
 from .data import *
-from .test import *
+from .sleep_task import *
 from .scan import *
 from .thumbnails import *

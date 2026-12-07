@@ -1,12 +1,16 @@
 import os
-import subprocess
 
 from settings_values import get_bool
 
 
 def get_tag():
-    result = subprocess.run(["git", "describe", "--abbrev=0", "--tags"], stdout=subprocess.PIPE)
-    return str(result.stdout.decode("utf-8")).strip()
+    """The release tag the image was built from.
+
+    The image build records it in COCO_ANNOTATOR_TAG (a build argument turned into an environment variable). Nothing
+    runs `git describe` here: the image's .git is a submodule gitfile that points outside the image.
+    """
+    return os.getenv("COCO_ANNOTATOR_TAG", "unknown")
+
 
 class Config:
 
@@ -15,7 +19,8 @@ class Config:
 
     ### File Watcher
     FILE_WATCHER = True
-    IGNORE_DIRECTORIES = ["_thumbnail", "_settings"]
+    # Directory names the file watcher and the dataset scan skip (".thumbnail" is ImageModel.THUMBNAIL_DIRECTORY)
+    IGNORE_DIRECTORIES = [".thumbnail", "_settings"]
 
     # Flask/Gunicorn
     #

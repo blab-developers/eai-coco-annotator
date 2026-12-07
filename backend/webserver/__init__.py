@@ -31,13 +31,8 @@ import time
 import os
 
 
-connect_mongo('webserver')
-
-
 def create_app():
-
-    if Config.FILE_WATCHER:
-        run_watcher()
+    """Build the Flask app. Nothing here connects to MongoDB or starts a thread; `initialize` does that."""
 
     flask = Flask(__name__,
                   static_url_path='',
@@ -52,12 +47,25 @@ def create_app():
 
     login_manager.init_app(flask)
     socketio.init_app(flask, message_queue=Config.CELERY_BROKER_URL)
+
+    return flask
+
+
+def initialize():
+    """Start the services that need MongoDB and the dataset directory: run once per worker, after the app is built."""
+
+    connect_mongo('webserver')
+
+    if Config.FILE_WATCHER:
+        run_watcher()
+
     # Remove all poeple who were annotating when
     # the server shutdown
     ImageModel.objects.update(annotating=[])
     thumbnails.generate_thumbnails()
 
-    return flask
+    if Config.INITIALIZE_FROM_FILE:
+        create_from_json(Config.INITIALIZE_FROM_FILE)
 
 
 app = create_app()
@@ -65,10 +73,6 @@ app = create_app()
 logger = logging.getLogger('gunicorn.error')
 app.logger.handlers = logger.handlers
 app.logger.setLevel(logger.level)
-    
-
-if Config.INITIALIZE_FROM_FILE:
-    create_from_json(Config.INITIALIZE_FROM_FILE)
 
 
 @app.route('/', defaults={'path': ''})
