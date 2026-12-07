@@ -13,7 +13,6 @@ services:
       - "5000:5000"
     environment:
       - SECRET_KEY=RandomSecretKeyHere
-      - FILE_WATCHER=true
       - NAME=Test Annotator
       - MASK_RCNN_FILE=/models/mask_rcnn_coco.h5
       # # Default coco classes (order matters)
