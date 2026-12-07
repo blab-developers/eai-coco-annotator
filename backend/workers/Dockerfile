@@ -1,4 +1,7 @@
-FROM jsbroks/coco-annotator:python-env
+# The image built from backend/Dockerfile (python-env), e.g. --build-arg PYTHON_ENV_IMAGE=coco-annotator:python-env
+ARG PYTHON_ENV_IMAGE
+
+FROM ${PYTHON_ENV_IMAGE}
 
 WORKDIR /workspace/
 
