@@ -1,3 +1,7 @@
+import eventlet
+
+eventlet.monkey_patch()
+
 import tempfile
 from pathlib import Path
 

@@ -19,6 +19,8 @@ class Config:
 
     ### File Watcher
     FILE_WATCHER = True
+    # Bind mounts from Windows and macOS may require polling for file changes.
+    FILE_WATCHER_POLLING = get_bool("FILE_WATCHER_POLLING", False)
     # Directory names the file watcher and the dataset scan skip (".thumbnail" is ImageModel.THUMBNAIL_DIRECTORY)
     IGNORE_DIRECTORIES = [".thumbnail", "_settings"]
 
