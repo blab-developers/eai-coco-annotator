@@ -2,35 +2,18 @@
 
 <p align="center">
   <a href="#features">Features</a> •
-  <a href="https://github.com/jsbroks/coco-annotator/wiki">Wiki</a> •
-  <a href="https://github.com/jsbroks/coco-annotator/wiki/Getting-Started">Getting Started</a> •
-  <a href="https://github.com/jsbroks/coco-annotator/issues">Issues</a> •
+  <a href="https://github.com/blab-developers/eai-coco-annotator/issues">Issues</a> •
   <a href="#license">License</a>
 </p>
 
 ---
 
 <p align="center">
-  <a href="/jsbroks/coco-annotator/stargazers">
-    <img src="https://img.shields.io/github/stars/jsbroks/coco-annotator.svg">
-  </a>
-  <a href="/jsbroks/coco-annotator/issues">
-    <img src="https://img.shields.io/github/issues/jsbroks/coco-annotator.svg">
-  </a>
   <a href="https://tldrlegal.com/license/mit-license">
     <img src="https://img.shields.io/github/license/mashape/apistatus.svg">
   </a>
-  <a href="https://lgtm.com/projects/g/jsbroks/coco-annotator/context:javascript">
-    <img src="https://img.shields.io/lgtm/grade/javascript/g/jsbroks/coco-annotator.svg?label=code%20quality">
-  </a>
   <a href="https://annotator.justinbrooks.ca/">
     <img src="https://img.shields.io/badge/demo-online-green.svg">
-  </a>
-  <a href="https://travis-ci.org/jsbroks/coco-annotator">
-    <img src="https://travis-ci.org/jsbroks/coco-annotator.svg?branch=master">
-  </a>
-  <a href="https://hub.docker.com/r/jsbroks/coco-annotator">
-    <img src="https://img.shields.io/docker/pulls/jsbroks/coco-annotator.svg">
   </a>
 </p>
 
@@ -60,14 +43,6 @@ alt="Image annotations using COCO Annotator" width="600" /></a></p>
 
 <br>
 
-<p align="center">If you enjoy my work please consider supporting me</p>
-<p align="center">
-  <a href="https://www.patreon.com/jsbroks">
-    <img src="https://c5.patreon.com/external/logo/become_a_patron_button@2x.png" width="120">
-  </a>
-</p>
-<br>
-
 # Features
 
 Several annotation tools are currently available, with most applications as a desktop installation. Once installed, users can manually define regions in an image and creating a textual description. Generally, objects can be marked by a bounding box, either directly, through a masking tool, or by marking points to define the containing area. _COCO Annotator_ allows users to annotate images using free-form curves or polygons and provides many additional features were other annotations tool fall short.
@@ -82,8 +57,6 @@ Several annotation tools are currently available, with most applications as a de
 - Allow custom metadata for each instance or object
 - Advanced selection tools such as Magic Wand
 - User authentication system
-
-For examples and more information check out the [wiki](https://github.com/jsbroks/coco-annotator/wiki).
 
 Secrets (the secret key, the broker URL and the RabbitMQ user) are read from files under `/run/secrets`, never from environment variables: see [docs/secrets.md](docs/secrets.md).
 
@@ -136,7 +109,7 @@ Thanks to all these wonderful libaries/frameworks:
   @MISC{cocoannotator,
     author = {Justin Brooks},
     title = {{COCO Annotator}},
-    howpublished = "\url{https://github.com/jsbroks/coco-annotator/}",
+    howpublished = "\url{https://github.com/blab-developers/eai-coco-annotator/}",
     year = {2019},
   }
 ```

@@ -139,7 +139,7 @@ export default {
           title: "BBox Tool Shortcuts",
           default: ["escape"],
           name: "Remove Current BBox",
-          function: this.$refs.bbox.deletePolygon
+          function: this.$refs.bbox.deleteBbox
         },
         {
           title: "Polygon Tool Shortcuts",
