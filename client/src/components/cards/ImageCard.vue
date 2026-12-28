@@ -2,25 +2,32 @@
   <div class="col-md-3">
     <div
       class="card mb-4 shadow-sm"
-      :class="{'border': annotated, 'border-danger': annotated}"
+      :class="{ border: annotated, 'border-danger': annotated }"
       @mouseover="hover = true"
       @mouseleave="hover = false"
     >
       <div @click="openAnnotator">
-        <v-lazy-image
+        <img
           :src="imageUrl"
-          :src-placeholder="loaderUrl"
-          class="card-img-top"
-          style="width: 100%; display: block"
-          :style="{'opacity': annotated ? 0.3 : 1}"
+          loading="lazy"
+          alt=""
+          class="card-img-top lazy-image"
+          :style="{
+            opacity: annotated ? 0.3 : 1,
+            backgroundImage: `url(${loaderUrl})`
+          }"
         />
       </div>
 
       <b v-if="annotated" class="overlay-text text-center">
-        Being annotated by {{image.annotating.join(', ')}}
+        Being annotated by {{ image.annotating.join(", ") }}
       </b>
 
-      <div class="card-body" style="width: 100%" :style="{'opacity': annotated ? 0.3 : 1}">
+      <div
+        class="card-body"
+        style="width: 100%"
+        :style="{ opacity: annotated ? 0.3 : 1 }"
+      >
         <div class="row" style="width: 100%">
           <span
             :class="{ 'text-truncate': !hover }"
@@ -32,9 +39,9 @@
           </span>
 
           <i
-            class="card-text fa fa-ellipsis-v fa-x icon-more"
+            class="card-text fa-solid fa-ellipsis-vertical icon-more"
             :id="'dropdownImage' + image.id"
-            data-toggle="dropdown"
+            data-bs-toggle="dropdown"
             aria-haspopup="true"
             aria-expanded="false"
             aria-hidden="true"
@@ -44,19 +51,13 @@
             class="dropdown-menu"
             :aria-labelledby="'dropdownImage' + image.id"
           >
-            <button
-              class="btn dropdown-item"
-              @click="onDeleteClick"
-            >
+            <button class="btn dropdown-item" @click="onDeleteClick">
               Delete
             </button>
             <button class="btn dropdown-item" @click="openAnnotator">
               Annotate
             </button>
-            <button
-              class="btn dropdown-item"
-              @click="onDownloadClick"
-            >
+            <button class="btn dropdown-item" @click="onDownloadClick">
               Download Image & COCO
             </button>
           </div>
@@ -69,7 +70,9 @@
               >s</span
             >
           </p>
-          <p v-show="image.annotated == true && image.num_annotations < 0">Annotated</p>
+          <p v-show="image.annotated == true && image.num_annotations < 0">
+            Annotated
+          </p>
           <p v-show="image.annotated == false">No annotations</p>
         </div>
 
@@ -77,7 +80,7 @@
           <!--<span
             v-for="(category, index) in image.categories"
             :key="index"
-            class="badge badge-pill badge-primary category-badge"
+            class="badge rounded-pill text-bg-primary category-badge"
             :style="{ 'background-color': category.color }"
           >
             {{ category.name }}
@@ -90,6 +93,7 @@
 
 <script>
 import axios from "axios";
+import loaderUrl from "@/assets/loader.gif";
 
 export default {
   name: "ImageCard",
@@ -103,7 +107,7 @@ export default {
     return {
       hover: false,
       showAnnotations: true,
-      loaderUrl: require("@/assets/loader.gif")
+      loaderUrl
     };
   },
   methods: {
@@ -127,7 +131,7 @@ export default {
         this.image.file_name
       );
 
-      axios.get("/api/image/" + this.image.id + "/coco").then(reponse => {
+      axios.get("/api/image/" + this.image.id + "/coco").then((reponse) => {
         let dataStr =
           "data:text/json;charset=utf-8," +
           encodeURIComponent(JSON.stringify(reponse.data));
@@ -163,6 +167,14 @@ export default {
 </script>
 
 <style scoped>
+.lazy-image {
+  width: 100%;
+  display: block;
+  min-height: 50px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
 .card-img-overlay {
   padding: 0;
 }

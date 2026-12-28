@@ -14,7 +14,7 @@ export default {
   data() {
     return {
       name: "Delete Image",
-      icon: "fa-trash-o"
+      icon: "fa-trash-can"
     };
   },
   methods: {

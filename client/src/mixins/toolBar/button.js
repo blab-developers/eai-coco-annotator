@@ -1,6 +1,7 @@
+import { h, resolveDirective, withDirectives } from "vue";
+
+/** A left toolbar icon which runs execute() on click. */
 export default {
-  template:
-    "<div><i v-tooltip.right='name' class='fa fa-x' :class='icon' :style='{ color: iconColor }' @click='click'></i><br></div>",
   data() {
     return {
       color: {
@@ -28,5 +29,18 @@ export default {
   },
   created() {
     this.iconColor = this.color.enabled;
+  },
+  render() {
+    const icon = h("i", {
+      class: ["fa-solid", this.icon],
+      style: { color: this.iconColor },
+      onClick: this.click
+    });
+    return h("div", [
+      withDirectives(icon, [
+        [resolveDirective("tooltip"), this.name, "", { right: true }]
+      ]),
+      h("br")
+    ]);
   }
 };

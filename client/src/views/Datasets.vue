@@ -10,9 +10,9 @@
         <h2 class="text-center">
           Datasets
           <i
-            class="fa fa-question-circle help-icon"
-            data-toggle="modal"
-            data-target="#helpDataset"
+            class="fa-solid fa-circle-question help-icon"
+            data-bs-toggle="modal"
+            data-bs-target="#helpDataset"
             aria-hidden="true"
           />
         </h2>
@@ -30,14 +30,14 @@
             <button
               type="button"
               class="btn btn-success"
-              data-toggle="modal"
-              data-target="#createDataset"
+              data-bs-toggle="modal"
+              data-bs-target="#createDataset"
             >
               Create
             </button>
             <button type="button" class="btn btn-primary">Import</button>
             <button
-              type=" button"
+              type="button"
               class="btn btn-secondary"
               @click="updatePage(page)"
             >
@@ -71,20 +71,18 @@
             <h5 class="modal-title">Creating a Dataset</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
               <div
-                class="form-group"
+                class="mb-3"
                 :class="{ 'was-validated': validDatasetName.length !== 0 }"
               >
-                <label>Dataset Name</label>
+                <label class="form-label">Dataset Name</label>
                 <input
                   v-model="create.name"
                   class="form-control"
@@ -96,8 +94,8 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                <label>Default Categories</label>
+              <div class="mb-3">
+                <label class="form-label">Default Categories</label>
                 <TagsInput
                   v-model="create.categories"
                   element-id="createCategory"
@@ -107,8 +105,8 @@
                 ></TagsInput>
               </div>
 
-              <div class="form-group" required>
-                <label>Folder Directory</label>
+              <div class="mb-3" required>
+                <label class="form-label">Folder Directory</label>
                 <input class="form-control" disabled :value="directory" />
               </div>
             </form>
@@ -124,7 +122,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -140,12 +138,10 @@
             <h5 class="modal-title">Datasets</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
 
           <div class="modal-body">
@@ -170,7 +166,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -185,11 +181,13 @@
 import toastrs from "@/mixins/toastrs";
 import Datasets from "@/models/datasets";
 import AdminPanel from "@/models/admin";
-import DatasetCard from "@/components/cards/DatasetCard";
-import Pagination from "@/components/Pagination";
-import TagsInput from "@/components/TagsInput";
+import DatasetCard from "@/components/cards/DatasetCard.vue";
+import Pagination from "@/components/Pagination.vue";
+import TagsInput from "@/components/TagsInput.vue";
 
-import { mapMutations } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { useEditorStore } from "@/stores/editor";
+import { useUserStore } from "@/stores/user";
 
 export default {
   name: "Datasets",
@@ -211,7 +209,7 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage(page) {
       let process = "Loading datasets";
       this.addProcess(process);
@@ -222,18 +220,18 @@ export default {
       Datasets.allData({
         limit: this.limit,
         page: page
-      }).then(response => {
-        this.datasets = response.data.datasets;
-        this.categories = response.data.categories;
-        this.subdirectories = response.data.subdirectories;
-        this.pages = response.data.pagination.pages;
-        this.page = response.data.pagination.page;
-        AdminPanel.getUsers(this.limit)
-          .then(response => {
+      })
+        .then((response) => {
+          this.datasets = response.data.datasets;
+          this.categories = response.data.categories;
+          this.subdirectories = response.data.subdirectories;
+          this.pages = response.data.pagination.pages;
+          this.page = response.data.pagination.page;
+          AdminPanel.getUsers(this.limit).then((response) => {
             this.users = response.data.users;
           });
-      })
-      .finally(() => this.removeProcess(process));
+        })
+        .finally(() => this.removeProcess(process));
     },
     createDataset() {
       if (this.create.name.length < 1) return;
@@ -248,7 +246,7 @@ export default {
           this.create.categories = [];
           this.updatePage();
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError(
             "Creating Dataset",
             error.response.data.message
@@ -268,7 +266,7 @@ export default {
     },
     categoryTags() {
       let tags = {};
-      this.categories.forEach(category => {
+      this.categories.forEach((category) => {
         tags[category.name] = category.name;
       });
       return tags;
@@ -277,9 +275,7 @@ export default {
       if (this.create.name.length === 0) return "Dataset name is required";
       return "";
     },
-    user() {
-      return this.$store.state.user.user;
-    }
+    ...mapState(useUserStore, ["user"])
   },
   created() {
     this.updatePage();

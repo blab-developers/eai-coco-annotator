@@ -3,15 +3,15 @@
     <div class="bg-light" v-if="shortcut.title != null" style="font-size: 13px">
       {{ shortcut.title }}
     </div>
-    <div class="row" style="cell">
-      <div class="col-sm text-left">
+    <div class="row">
+      <div class="col-sm text-start">
         {{ shortcut.name }}
         <p v-show="readonly" class="mute">(readonly)</p>
       </div>
 
       <div class="col-sm">
         <input
-          :id="_uid"
+          :id="$.uid"
           :value="keys.join('+').toUpperCase()"
           type="text"
           class="input"
@@ -65,7 +65,7 @@ export default {
         this.keysDown.push(key);
       }
 
-      if (parseInt(e.target.id) === this._uid) {
+      if (parseInt(e.target.id) === this.$.uid) {
         e.preventDefault();
         this.keys = this.keysDown;
       } else if (this.$route.name === "annotate") {
@@ -77,7 +77,7 @@ export default {
     onkeyup(e) {
       let key = this.keyCorrections(e.key.toLowerCase());
       if (key === " ") key = "space";
-      this.keysDown = this.keysDown.filter(a => a !== key);
+      this.keysDown = this.keysDown.filter((a) => a !== key);
     },
     keyCorrections(key) {
       if (key == " ") return "space";
@@ -96,9 +96,9 @@ export default {
       (this.onKeydown = this.onkeydown.bind(this))
     );
   },
-  destroyed() {
+  unmounted() {
     window.removeEventListener("keydown", this.onKeydown);
-    window.removeEventListener("keydup", this.onKeyup);
+    window.removeEventListener("keyup", this.onKeyup);
   }
 };
 </script>

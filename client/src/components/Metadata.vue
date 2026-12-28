@@ -1,7 +1,7 @@
 <template>
   <div>
     <i
-      class="fa fa-plus"
+      class="fa-solid fa-plus"
       style="float: right; margin: 0 4px; color: green"
       @click="createMetadata"
     />
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <ul class="list-group" style="height: 50%;">
+    <ul class="list-group" style="height: 50%">
       <li v-if="metadataList.length == 0" class="list-group-item meta-item">
         <i class="subtitle">No items in metadata.</i>
       </li>
@@ -26,7 +26,7 @@
         :key="index"
         class="list-group-item meta-item"
       >
-        <div class="row" style="cell">
+        <div class="row">
           <div class="col-sm">
             <input
               v-model="object.key"
@@ -84,7 +84,7 @@ export default {
     export() {
       let metadata = {};
 
-      this.metadataList.forEach(object => {
+      this.metadataList.forEach((object) => {
         if (object.key.length > 0) {
           if (!isNaN(object.value))
             metadata[object.key] = parseInt(object.value);
@@ -105,7 +105,7 @@ export default {
     loadMetadata() {
       if (this.metadata != null) {
         for (var key in this.metadata) {
-          if (!this.metadata.hasOwnProperty(key)) continue;
+          if (!Object.hasOwn(this.metadata, key)) continue;
           if (key === this.exclude) continue;
 
           let value = this.metadata[key];

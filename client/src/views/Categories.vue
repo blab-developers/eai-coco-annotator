@@ -9,9 +9,9 @@
         <h2 class="text-center">
           Categories
           <i
-            class="fa fa-question-circle help-icon"
-            data-toggle="modal"
-            data-target="#helpCategories"
+            class="fa-solid fa-circle-question help-icon"
+            data-bs-toggle="modal"
+            data-bs-target="#helpCategories"
             aria-hidden="true"
           />
         </h2>
@@ -29,8 +29,8 @@
             <button
               type="button"
               class="btn btn-success"
-              data-toggle="modal"
-              data-target="#createCategories"
+              data-bs-toggle="modal"
+              data-bs-target="#createCategories"
             >
               Create
             </button>
@@ -66,28 +66,26 @@
             <h5 class="modal-title">Creating a Category</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Name:</label>
+              <div class="mb-3">
+                <label class="form-label">Name:</label>
                 <input
                   v-model="newCategoryName"
                   class="form-control"
-                  :class="{'is-invalid': newCategoryName.trim().length === 0}"
+                  :class="{ 'is-invalid': newCategoryName.trim().length === 0 }"
                   required="true"
                   placeholder="Name"
                 />
               </div>
 
-              <div class="form-group">
-                <label>Supercategory:</label>
+              <div class="mb-3">
+                <label class="form-label">Supercategory:</label>
                 <input
                   v-model="newCategorySupercategory"
                   class="form-control"
@@ -95,15 +93,20 @@
                 />
               </div>
 
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">Color:</label>
                 <div class="col-sm-9">
-                  <input v-model="newCategoryColor" type="color" class="form-control" />
+                  <input
+                    v-model="newCategoryColor"
+                    type="color"
+                    class="form-control"
+                  />
                 </div>
               </div>
 
-              <div class="form-group">
-                <KeypointsDefinition ref="keypoints"
+              <div class="mb-3">
+                <KeypointsDefinition
+                  ref="keypoints"
                   v-model="newCategoryKeypoint"
                   element-id="keypoints"
                   placeholder="Add a keypoint"
@@ -116,7 +119,7 @@
               type="button"
               class="btn btn-primary"
               :disabled="!isFormValid"
-              :class="{disabled: !isFormValid}"
+              :class="{ disabled: !isFormValid }"
               @click="createCategory"
             >
               Create Category
@@ -124,7 +127,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -140,19 +143,12 @@
             <h5 class="modal-title">Categories</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
-            More information can be found in the
-            <a href="https://github.com/jsbroks/coco-annotator/wiki/Usage#creating-categories">
-              getting started section
-            </a>.
-            <hr />
             <h6>What is a category?</h6>
 
             <hr />
@@ -164,7 +160,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -179,11 +175,12 @@
 import toastrs from "@/mixins/toastrs";
 
 import Category from "@/models/categories";
-import CategoryCard from "@/components/cards/CategoryCard";
-import Pagination from "@/components/Pagination";
-import KeypointsDefinition from "@/components/KeypointsDefinition";
+import CategoryCard from "@/components/cards/CategoryCard.vue";
+import Pagination from "@/components/Pagination.vue";
+import KeypointsDefinition from "@/components/KeypointsDefinition.vue";
 
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "Categories",
@@ -221,7 +218,7 @@ export default {
     }
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage(page) {
       let process = "Loading categories";
       this.addProcess(process);
@@ -233,7 +230,7 @@ export default {
         page: page,
         limit: this.limit
       })
-        .then(response => {
+        .then((response) => {
           this.categories = response.data.categories;
           this.page = response.data.pagination.page;
           this.pages = response.data.pagination.pages;
@@ -250,7 +247,7 @@ export default {
         color: this.newCategoryColor,
         keypoint_labels: this.newCategoryKeypoint.labels,
         keypoint_edges: this.newCategoryKeypoint.edges,
-        keypoint_colors: this.newCategoryKeypoint.colors,
+        keypoint_colors: this.newCategoryKeypoint.colors
       })
         .then(() => {
           this.newCategoryName = "";
@@ -259,7 +256,7 @@ export default {
           this.newCategoryKeypoint = {};
           this.updatePage();
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError(
             "Creating Category",
             error.response.data.message
@@ -272,7 +269,7 @@ export default {
         this.page = 1;
       }
     },
-    nextPage: function() {
+    nextPage: function () {
       this.page += 1;
       if (this.page > this.pages) {
         this.page = this.pages;

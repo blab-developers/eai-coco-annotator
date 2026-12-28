@@ -1,8 +1,6 @@
 <template>
   <div class="input-group tool-input-group">
-    <div class="input-group-prepend tool-option-pre">
-      <span class="input-group-text tool-option-font">{{ name }}</span>
-    </div>
+    <span class="input-group-text tool-option-font">{{ name }}</span>
     <input
       v-model="localValue"
       class="form-control tool-option-input"
@@ -14,30 +12,27 @@
 <script>
 export default {
   name: "PanelInputString",
-  model: {
-    prop: "value",
-    event: "update"
-  },
+  emits: ["update:modelValue", "submit"],
   props: {
     name: {
       type: String,
       required: true
     },
-    value: {
+    modelValue: {
       type: String,
       required: true
     }
   },
   data() {
     return {
-      localValue: this.value
+      localValue: this.modelValue
     };
   },
   watch: {
     localValue() {
-      this.$emit("update", this.localValue);
+      this.$emit("update:modelValue", this.localValue);
     },
-    value(newValue) {
+    modelValue(newValue) {
       this.localValue = newValue;
     }
   }
@@ -47,10 +42,6 @@ export default {
 <style scoped>
 .tool-input-group {
   padding-top: 3px;
-}
-
-.tool-option-pre {
-  background-color: #383c4a;
 }
 
 .tool-option-font {

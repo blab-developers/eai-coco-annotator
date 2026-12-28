@@ -1,18 +1,15 @@
-import paper from "paper";
+import paper from "@/paper";
+import { h, resolveDirective, withDirectives } from "vue";
 
+/** A left toolbar icon which activates a paper.js tool, bound with v-model. */
 export default {
-  model: {
-    prop: "selected",
-    event: "update"
-  },
   props: {
-    selected: {
+    modelValue: {
       type: String,
       required: true
     }
   },
-  template:
-    "<div><i v-tooltip.right='tooltip' class='fa fa-x' :class='icon' :style='{ color: iconColor }' @click='click'></i><br></div>",
+  emits: ["update:modelValue", "setcursor"],
   data() {
     return {
       tool: null,
@@ -37,17 +34,13 @@ export default {
     update() {
       if (this.isDisabled) return;
 
-      this.$emit("update", this.name);
+      this.$emit("update:modelValue", this.name);
     },
     setPreferences() {}
   },
   computed: {
     isActive() {
-      if (this.selected == this.name) {
-        this.$emit("setcursor", this.cursor);
-        return true;
-      }
-      return false;
+      return this.modelValue === this.name;
     },
     iconColor() {
       if (this.isDisabled) return this.color.disabled;
@@ -60,6 +53,9 @@ export default {
     isDisabled() {
       return false;
     },
+    isToggled() {
+      return false;
+    },
     tooltip() {
       if (this.isDisabled) {
         return this.name + " (select an annotation to activate tool)";
@@ -70,12 +66,13 @@ export default {
   watch: {
     isActive(active) {
       if (active) {
+        this.$emit("setcursor", this.cursor);
         this.tool.activate();
       }
     },
     isDisabled(disabled) {
       if (disabled && this.isActive) {
-        this.$emit("update", "Select");
+        this.$emit("update:modelValue", "Select");
       }
     }
   },
@@ -86,5 +83,19 @@ export default {
     this.tool.onMouseDrag = this.onMouseDrag;
     this.tool.onMouseMove = this.onMouseMove;
     this.tool.onMouseUp = this.onMouseUp;
+    if (this.isActive) this.$emit("setcursor", this.cursor);
+  },
+  render() {
+    const icon = h("i", {
+      class: ["fa-solid", this.icon],
+      style: { color: this.iconColor },
+      onClick: this.click
+    });
+    return h("div", [
+      withDirectives(icon, [
+        [resolveDirective("tooltip"), this.tooltip, "", { right: true }]
+      ]),
+      h("br")
+    ]);
   }
 };

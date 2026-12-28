@@ -3,8 +3,11 @@
     <div class="card-header" :id="'heading' + category.id">
       <div :style="{ color: isSelected ? 'white' : 'gray' }">
         <div>
-          <i v-if="isSelected" class="fa fa-check-square-o category-icon" />
-          <i v-else class="fa fa-square-o category-icon" />
+          <i
+            v-if="isSelected"
+            class="fa-regular fa-square-check category-icon"
+          />
+          <i v-else class="fa-regular fa-square category-icon" />
         </div>
 
         <span
@@ -21,17 +24,13 @@
 
 <script>
 export default {
-  name: "Label",
-  model: {
-    prop: "categoryIds",
-    event: "update"
-  },
+  name: "CategoryLabel",
   props: {
     category: {
       type: Object,
       required: true
     },
-    categoryIds: {
+    modelValue: {
       type: Array,
       required: true
     },
@@ -40,9 +39,7 @@ export default {
       required: true
     }
   },
-  data() {
-    return {};
-  },
+  emits: ["update:modelValue"],
   computed: {
     show() {
       let search = this.search.toLowerCase();
@@ -50,18 +47,18 @@ export default {
       return this.category.name.toLowerCase().includes(search);
     },
     isSelected() {
-      return this.categoryIds.indexOf(this.category.id) > -1;
+      return this.modelValue.indexOf(this.category.id) > -1;
     }
   },
   methods: {
     click() {
-      let copy = this.categoryIds.slice();
+      let copy = this.modelValue.slice();
       if (!this.isSelected) {
         copy.push(this.category.id);
       } else {
         copy.splice(copy.indexOf(this.category.id), 1);
       }
-      this.$emit("update", copy);
+      this.$emit("update:modelValue", copy);
     }
   }
 };

@@ -1,9 +1,9 @@
 <script>
-import paper from "paper";
+import paper from "@/paper";
 import tool from "@/mixins/toolBar/tool";
 
 export default {
-  name: "EraserTool",
+  name: "BrushTool",
   mixins: [tool],
   props: {
     scale: {
@@ -13,7 +13,7 @@ export default {
   },
   data() {
     return {
-      icon: "fa-paint-brush",
+      icon: "fa-paintbrush",
       name: "Brush",
       cursor: "none",
       scaleFactor: 3,
@@ -151,7 +151,6 @@ export default {
       if (this.brush.path != null)
         this.brush.path.strokeWidth = newScale * this.scaleFactor;
     }
-  },
-  mounted() {}
+  }
 };
 </script>

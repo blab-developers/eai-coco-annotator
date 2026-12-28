@@ -2,10 +2,10 @@
   <div>
     <i
       v-tooltip.right="name"
-      class="fa fa-x fa-cog"
+      class="fa-solid fa-gear"
       style="color: white"
-      data-toggle="modal"
-      data-target="#settings"
+      data-bs-toggle="modal"
+      data-bs-target="#settings"
     ></i>
 
     <br />
@@ -24,15 +24,13 @@
             <h5 class="modal-title" id="settingsLabel">Image Settings</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
-            <div class="form-group row">
+            <div class="row mb-3">
               <label class="col-sm-2 col-form-label">Simplify</label>
               <div class="col-sm-9">
                 <input
@@ -43,7 +41,7 @@
               </div>
             </div>
 
-            <div class="form-group row">
+            <div class="row mb-3">
               <label class="col-sm-2 col-form-label">Annotate API</label>
               <div class="col-sm-9">
                 <input
@@ -67,7 +65,7 @@
               </div>
             </div>
 
-            <ul class="list-group" style="height: 50%;">
+            <ul class="list-group" style="height: 50%">
               <CustomShortcut
                 v-for="(command, index) in commands"
                 :key="index"
@@ -80,7 +78,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -92,8 +90,8 @@
 </template>
 
 <script>
-import Metadata from "@/components/Metadata";
-import CustomShortcut from "@/components/annotator/CustomShortcut";
+import Metadata from "@/components/Metadata.vue";
+import CustomShortcut from "@/components/annotator/CustomShortcut.vue";
 
 export default {
   name: "SettingsButton",
@@ -119,7 +117,7 @@ export default {
     },
     export() {
       let data = { shortcuts: [] };
-      this.$refs.shortcuts.forEach(shortcut => {
+      this.$refs.shortcuts.forEach((shortcut) => {
         data.shortcuts.push(shortcut.export());
       });
       return data;

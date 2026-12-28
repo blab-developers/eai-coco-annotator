@@ -1,4 +1,5 @@
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   data() {
@@ -7,7 +8,7 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["undo"]),
+    ...mapActions(useEditorStore, ["undo"]),
     annotator() {
       return [
         {
@@ -94,7 +95,7 @@ export default {
             if (!this.$refs.polygon.isDisabled) this.activeTool = "Polygon";
           }
         },
-        
+
         {
           default: ["w"],
           name: "Magic Wand Tool",

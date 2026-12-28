@@ -6,15 +6,19 @@
 </template>
 
 <script>
-import NavBar from "@/components/NavBar";
-import { mapMutations } from "vuex";
+import { mapActions, mapState } from "pinia";
+import NavBar from "@/components/NavBar.vue";
+import { socket, subscribe } from "@/socket";
+import { useInfoStore } from "@/stores/info";
+import { useUserStore } from "@/stores/user";
+import { showToast } from "@/toast";
 
 export default {
   name: "App",
   components: { NavBar },
   methods: {
-    ...mapMutations("user", ["setUserInfo"]),
-    ...mapMutations("info", ["getServerInfo", "socket"]),
+    ...mapActions(useUserStore, ["setUserInfo"]),
+    ...mapActions(useInfoStore, ["getServerInfo", "setConnected"]),
     toAuthPage() {
       this.$router.push({
         name: "authentication"
@@ -29,23 +33,13 @@ export default {
       let notShow = ["authentication", "setup"];
       return notShow.indexOf(this.$route.name) === -1;
     },
-    isAuthenticated() {
-      return this.$store.state.user.isAuthenticated;
-    },
-    isAuthenticatePending() {
-      return this.$store.state.user.isAuthenticatePending;
-    },
+    ...mapState(useUserStore, ["isAuthenticated", "isAuthenticatePending"]),
+    ...mapState(useInfoStore, ["loading", "connected"]),
     loginRequired() {
       if (this.isAuthenticatePending) {
         return false;
       }
       return !this.isAuthenticated;
-    },
-    loading() {
-      return this.$store.state.info.loading;
-    },
-    socketConnection() {
-      return this.$store.state.info.socket;
     }
   },
   watch: {
@@ -54,19 +48,15 @@ export default {
         this.loader.hide();
       }
     },
-    socketConnection() {
-      if (this.socketConnection) return;
+    connected() {
+      if (this.connected) return;
 
       setTimeout(() => {
-        if (this.socketConnection) return;
-        let options = {
-          positionClass: "toast-bottom-left"
-        };
-
-        this.$toastr.warning(
-          "Connection lost to the backend",
+        if (this.connected) return;
+        showToast(
+          "warning",
           "Connection Lost",
-          options
+          "Connection lost to the backend"
         );
       }, 1000);
     },
@@ -85,14 +75,6 @@ export default {
       immediate: true
     }
   },
-  sockets: {
-    connect() {
-      this.socket(true);
-    },
-    disconnect() {
-      this.socket(false);
-    }
-  },
   mounted() {
     if (this.$route.name.toLowerCase() !== "annotate") {
       this.loader = this.$loading.show({
@@ -100,7 +82,15 @@ export default {
       });
     }
   },
+  unmounted() {
+    this.unsubscribe();
+  },
   created() {
+    this.unsubscribe = subscribe({
+      connect: () => this.setConnected(true),
+      disconnect: () => this.setConnected(false)
+    });
+    if (socket.connected) this.setConnected(true);
     this.setUserInfo();
     this.getServerInfo();
   }
@@ -109,7 +99,11 @@ export default {
 
 <style>
 @import "./assets/tagsStyle.css";
-@import "./assets/tooltip.css";
+
+a,
+.btn-link {
+  text-decoration: none;
+}
 
 #app {
   font-family: "Avenir", Helvetica, Arial, sans-serif;

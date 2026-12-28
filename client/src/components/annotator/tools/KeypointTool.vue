@@ -16,7 +16,7 @@ export default {
   },
   data() {
     return {
-      icon: "fa-map-marker",
+      icon: "fa-location-dot",
       name: "Keypoints",
       cursor: "cell"
     };
@@ -33,9 +33,6 @@ export default {
     isDisabled() {
       return this.$parent.current.annotation === -1;
     }
-  },
-  watch: {},
-  created() {},
-  mounted() {}
+  }
 };
 </script>

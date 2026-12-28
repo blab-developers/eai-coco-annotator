@@ -1,6 +1,5 @@
 <template>
-  <div style="display: block; height: inherit;">
-    
+  <div style="display: block; height: inherit">
     <aside v-show="panels.show.left" class="left-panel shadow-lg">
       <div v-show="mode == 'segment'">
         <hr />
@@ -69,7 +68,7 @@
         <ShowAllButton />
         <HideAllButton />
       </div>
-      <hr>
+      <hr />
       <CenterButton />
       <UndoButton />
 
@@ -191,66 +190,78 @@
     </aside>
 
     <div class="middle-panel" :style="{ cursor: cursor }">
-    <v-touch @pinch="onpinch" @pinchstart="onpinchstart">
-      <div id="frame" class="frame" @wheel="onwheel">
+      <div
+        id="frame"
+        class="frame"
+        v-pinch="{ start: onpinchstart, move: onpinch }"
+        @wheel="onwheel"
+      >
         <canvas class="canvas" id="editor" ref="image" resize />
       </div>
-    </v-touch>   
     </div>
 
-    <div v-show="annotating.length > 0" class="fixed-bottom alert alert-warning alert-dismissible fade show">
+    <div
+      v-show="annotating.length > 0"
+      class="fixed-bottom alert alert-warning alert-dismissible fade show"
+    >
       <span>
-      This image is being annotated by <b>{{ annotating.join(', ') }}</b>.
+        This image is being annotated by <b>{{ annotating.join(", ") }}</b>.
       </span>
-      
-      <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
-      </button>
+
+      <button
+        type="button"
+        class="btn-close"
+        data-bs-dismiss="alert"
+        aria-label="Close"
+      ></button>
     </div>
   </div>
 </template>
 
 <script>
-import paper from "paper";
+import { mapActions, mapState } from "pinia";
+import paper from "@/paper";
 import axios from "axios";
 
 import toastrs from "@/mixins/toastrs";
 import shortcuts from "@/mixins/shortcuts";
 
-import FileTitle from "@/components/annotator/FileTitle";
-import Category from "@/components/annotator/Category";
-import Label from "@/components/annotator/Label";
+import FileTitle from "@/components/annotator/FileTitle.vue";
+import Category from "@/components/annotator/Category.vue";
+import Label from "@/components/annotator/Label.vue";
 import Annotations from "@/models/annotations";
 
-import PolygonTool from "@/components/annotator/tools/PolygonTool";
-import BBoxTool from "@/components/annotator/tools/BBoxTool";
-import SelectTool from "@/components/annotator/tools/SelectTool";
-import MagicWandTool from "@/components/annotator/tools/MagicWandTool";
-import EraserTool from "@/components/annotator/tools/EraserTool";
-import BrushTool from "@/components/annotator/tools/BrushTool";
-import KeypointTool from "@/components/annotator/tools/KeypointTool";
+import PolygonTool from "@/components/annotator/tools/PolygonTool.vue";
+import BBoxTool from "@/components/annotator/tools/BBoxTool.vue";
+import SelectTool from "@/components/annotator/tools/SelectTool.vue";
+import MagicWandTool from "@/components/annotator/tools/MagicWandTool.vue";
+import EraserTool from "@/components/annotator/tools/EraserTool.vue";
+import BrushTool from "@/components/annotator/tools/BrushTool.vue";
+import KeypointTool from "@/components/annotator/tools/KeypointTool.vue";
 
-import CopyAnnotationsButton from "@/components/annotator/tools/CopyAnnotationsButton";
-import CenterButton from "@/components/annotator/tools/CenterButton";
-import DownloadButton from "@/components/annotator/tools/DownloadButton";
-import SaveButton from "@/components/annotator/tools/SaveButton";
-import SettingsButton from "@/components/annotator/tools/SettingsButton";
-import ModeButton from "@/components/annotator/tools/ModeButton";
-import DeleteButton from "@/components/annotator/tools/DeleteButton";
-import UndoButton from "@/components/annotator/tools/UndoButton";
-import ShowAllButton from "@/components/annotator/tools/ShowAllButton";
-import HideAllButton from "@/components/annotator/tools/HideAllButton";
-import AnnotateButton from "@/components/annotator/tools/AnnotateButton";
+import CopyAnnotationsButton from "@/components/annotator/tools/CopyAnnotationsButton.vue";
+import CenterButton from "@/components/annotator/tools/CenterButton.vue";
+import DownloadButton from "@/components/annotator/tools/DownloadButton.vue";
+import SaveButton from "@/components/annotator/tools/SaveButton.vue";
+import SettingsButton from "@/components/annotator/tools/SettingsButton.vue";
+import ModeButton from "@/components/annotator/tools/ModeButton.vue";
+import DeleteButton from "@/components/annotator/tools/DeleteButton.vue";
+import UndoButton from "@/components/annotator/tools/UndoButton.vue";
+import ShowAllButton from "@/components/annotator/tools/ShowAllButton.vue";
+import HideAllButton from "@/components/annotator/tools/HideAllButton.vue";
+import AnnotateButton from "@/components/annotator/tools/AnnotateButton.vue";
 
-import PolygonPanel from "@/components/annotator/panels/PolygonPanel";
-import BBoxPanel from "@/components/annotator/panels/BBoxPanel";
-import SelectPanel from "@/components/annotator/panels/SelectPanel";
-import MagicWandPanel from "@/components/annotator/panels/MagicWandPanel";
-import BrushPanel from "@/components/annotator/panels/BrushPanel";
-import EraserPanel from "@/components/annotator/panels/EraserPanel";
-import KeypointPanel from "@/components/annotator/panels/KeypointPanel";
+import PolygonPanel from "@/components/annotator/panels/PolygonPanel.vue";
+import BBoxPanel from "@/components/annotator/panels/BBoxPanel.vue";
+import SelectPanel from "@/components/annotator/panels/SelectPanel.vue";
+import MagicWandPanel from "@/components/annotator/panels/MagicWandPanel.vue";
+import BrushPanel from "@/components/annotator/panels/BrushPanel.vue";
+import EraserPanel from "@/components/annotator/panels/EraserPanel.vue";
+import KeypointPanel from "@/components/annotator/panels/KeypointPanel.vue";
 
-import { mapMutations } from "vuex";
+import { socket, subscribe } from "@/socket";
+import { useEditorStore } from "@/stores/editor";
+import { useUserStore } from "@/stores/user";
 
 export default {
   name: "Annotator",
@@ -309,12 +320,12 @@ export default {
       current: {
         category: -1,
         annotation: -1,
-        keypoint: -1,
+        keypoint: -1
       },
       hover: {
         category: -1,
         annotation: -1,
-        keypoint: -1,
+        keypoint: -1
       },
       image: {
         raster: {},
@@ -352,7 +363,11 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess", "resetUndo", "setDataset"]),
+    ...mapActions(useEditorStore, [
+      "addProcess",
+      "removeProcess",
+      "setDataset"
+    ]),
     save(callback) {
       let process = "Saving";
       this.addProcess(process);
@@ -388,7 +403,7 @@ export default {
 
       if (refs.category != null && this.mode === "segment") {
         this.image.categoryIds = [];
-        refs.category.forEach(category => {
+        refs.category.forEach((category) => {
           let categoryData = category.export();
           data.categories.push(categoryData);
 
@@ -414,12 +429,9 @@ export default {
     onpinchstart(e) {
       e.preventDefault();
       if (!this.doneLoading) return;
-      let view = this.paper.view;
       this.pinching.old_zoom = this.paper.view.zoom;
-      return false;
     },
     onpinch(e) {
-      e.preventDefault();
       if (!this.doneLoading) return;
       let view = this.paper.view;
       let viewPosition = view.viewToProject(
@@ -428,14 +440,15 @@ export default {
       let curr_zoom = e.scale * this.pinching.old_zoom;
       let beta = this.paper.view.zoom / curr_zoom;
       let pc = viewPosition.subtract(this.paper.view.center);
-      let a = viewPosition.subtract(pc.multiply(beta)).subtract(this.paper.view.center);  
-      let transform = {zoom: curr_zoom, offset: a}
+      let a = viewPosition
+        .subtract(pc.multiply(beta))
+        .subtract(this.paper.view.center);
+      let transform = { zoom: curr_zoom, offset: a };
       if (transform.zoom < 10 && transform.zoom > 0.01) {
         this.image.scale = 1 / transform.zoom;
         this.paper.view.zoom = transform.zoom;
         this.paper.view.center = view.center.add(transform.offset);
       }
-      return false;
     },
     onwheel(e) {
       e.preventDefault();
@@ -562,7 +575,7 @@ export default {
       this.loading.data = true;
       axios
         .get("/api/annotator/data/" + this.image.id)
-        .then(response => {
+        .then((response) => {
           let data = response.data;
 
           this.loading.data = false;
@@ -608,35 +621,35 @@ export default {
     onCategoryClick(indices) {
       this.current.annotation = indices.annotation;
       this.current.category = indices.category;
-      if (!indices.hasOwnProperty('keypoint')) {
+      if (!("keypoint" in indices)) {
         indices.keypoint = -1;
       }
       if (indices.keypoint !== -1) {
         this.current.keypoint = indices.keypoint;
-        let ann = this.currentCategory.category.annotations[this.current.annotation];
         let kpTool = this.$refs.keypoint;
         let selectTool = this.$refs.select;
-        let category = this.$refs.category[this.current.category];
-        let annotation = category.$refs.annotation[this.current.annotation];
+        let category = this.getCategory(this.current.category);
+        let annotation = category.getAnnotation(this.current.annotation);
         annotation.showKeypoints = true;
         let keypoints = annotation.keypoints;
         if (keypoints._labelled[indices.keypoint + 1]) {
           let indexLabel = String(this.current.keypoint + 1);
           let keypoint = keypoints._labelled[indexLabel];
           keypoint.selected = true;
-          this.activeTool = selectTool;
-          this.activeTool.click();
+          selectTool.click();
         } else {
-          this.currentAnnotation.keypoint.next.label = String(indices.keypoint + 1);
-          this.activeTool = kpTool;
-          this.activeTool.click();
+          this.currentAnnotation.keypoint.next.label = String(
+            indices.keypoint + 1
+          );
+          kpTool.click();
         }
       }
     },
     onKeypointsComplete() {
+      // Also emitted while loading an annotation with every keypoint placed.
+      if (!this.currentAnnotation) return;
       this.currentAnnotation.keypoint.next.label = -1;
-      this.activeTool = this.$refs.select;
-      this.activeTool.click();
+      this.$refs.select.click();
     },
     getCategory(index) {
       if (index == null) return null;
@@ -645,12 +658,16 @@ export default {
       let ref = this.$refs.category;
 
       if (ref == null) return null;
-      if (ref.length < 1 || index >= ref.length) return null;
-
-      return this.$refs.category[index];
+      // Vue does not keep v-for ref arrays in list order.
+      return ref.find((category) => category.index === index) ?? null;
     },
     // Current Annotation Operations
-    uniteCurrentAnnotation(compound, simplify = true, undoable = true, isBBox = false) {
+    uniteCurrentAnnotation(
+      compound,
+      simplify = true,
+      undoable = true,
+      isBBox = false
+    ) {
       if (this.currentAnnotation == null) return;
       this.currentAnnotation.unite(compound, simplify, undoable, isBBox);
     },
@@ -672,7 +689,9 @@ export default {
       } else {
         this.current.category += 1;
         if (this.currentKeypoint) {
-          this.currentAnnotation.onAnnotationKeypointClick(this.current.keypoint);
+          this.currentAnnotation.onAnnotationKeypointClick(
+            this.current.keypoint
+          );
         }
       }
     },
@@ -694,9 +713,14 @@ export default {
         this.current.annotation = -1;
       } else {
         this.current.annotation += 1;
-        if (this.currentAnnotation != null && this.currentAnnotation.showKeypoints) {
+        if (
+          this.currentAnnotation != null &&
+          this.currentAnnotation.showKeypoints
+        ) {
           this.current.keypoint = 0;
-          this.currentAnnotation.onAnnotationKeypointClick(this.current.keypoint);
+          this.currentAnnotation.onAnnotationKeypointClick(
+            this.current.keypoint
+          );
         } else {
           this.current.keypoint = -1;
         }
@@ -710,9 +734,15 @@ export default {
         this.decrementCategory();
       } else {
         this.current.annotation -= 1;
-        if (this.currentAnnotation != null && this.currentAnnotation.showKeypoints) {
-          this.current.keypoint = this.currentAnnotation.keypointLabels.length - 1;
-          this.currentAnnotation.onAnnotationKeypointClick(this.current.keypoint);
+        if (
+          this.currentAnnotation != null &&
+          this.currentAnnotation.showKeypoints
+        ) {
+          this.current.keypoint =
+            this.currentAnnotation.keypointLabels.length - 1;
+          this.currentAnnotation.onAnnotationKeypointClick(
+            this.current.keypoint
+          );
         } else {
           this.current.keypoint = -1;
         }
@@ -746,7 +776,10 @@ export default {
         if (this.currentAnnotation != null) {
           if (this.currentKeypoint != null) {
             this.decrementKeypoint();
-          } else if (this.currentAnnotation.showKeypoints && this.current.keypoint == -1) {
+          } else if (
+            this.currentAnnotation.showKeypoints &&
+            this.current.keypoint == -1
+          ) {
             this.decrementKeypoint();
           } else {
             this.decrementAnnotation();
@@ -765,7 +798,10 @@ export default {
         if (this.currentAnnotation != null) {
           if (this.currentKeypoint != null) {
             this.incrementKeypoint();
-          } else if (this.currentAnnotation.showKeypoints && this.current.keypoint == -1) {
+          } else if (
+            this.currentAnnotation.showKeypoints &&
+            this.current.keypoint == -1
+          ) {
             this.incrementKeypoint();
           } else {
             this.incrementAnnotation();
@@ -800,7 +836,9 @@ export default {
         ) {
           this.currentAnnotation.showKeypoints = true;
           this.current.keypoint = 0;
-          this.currentAnnotation.onAnnotationKeypointClick(this.current.keypoint);
+          this.currentAnnotation.onAnnotationKeypointClick(
+            this.current.keypoint
+          );
         }
       }
     },
@@ -829,27 +867,27 @@ export default {
     showAll() {
       if (this.$refs.category == null) return;
 
-      this.$refs.category.forEach(category => {
+      this.$refs.category.forEach((category) => {
         category.isVisible = category.category.annotations.length > 0;
       });
     },
     hideAll() {
       if (this.$refs.category == null) return;
 
-      this.$refs.category.forEach(category => {
+      this.$refs.category.forEach((category) => {
         category.isVisible = false;
         category.showAnnotations = false;
       });
     },
     findCategoryByName(categoryName) {
       let categoryComponent = this.$refs.category.find(
-        category =>
+        (category) =>
           category.category.name.toLowerCase() === categoryName.toLowerCase()
       );
       if (!categoryComponent) return null;
       return categoryComponent.category;
     },
-    addAnnotation(categoryName, segments, keypoints, isbbox=false) {
+    addAnnotation(categoryName, segments, keypoints, isbbox = false) {
       segments = segments || [];
       keypoints = keypoints || [];
 
@@ -864,7 +902,7 @@ export default {
         segmentation: segments,
         keypoints: keypoints,
         isbbox: isbbox
-      }).then(response => {
+      }).then((response) => {
         let annotation = response.data;
         category.annotations.push(annotation);
       });
@@ -875,7 +913,7 @@ export default {
       if (!newCategory || !annotation) return;
 
       Annotations.update(annotation.id, { category_id: newCategory.id }).then(
-        response => {
+        (response) => {
           let newAnnotation = {
             ...response.data,
             ...annotation,
@@ -885,7 +923,7 @@ export default {
 
           if (newAnnotation) {
             oldCategory.annotations = oldCategory.annotations.filter(
-              a => a.id !== annotation.id
+              (a) => a.id !== annotation.id
             );
             newCategory.annotations.push(newAnnotation);
           }
@@ -903,12 +941,23 @@ export default {
       }
     },
     nextImage() {
-      if(this.image.next != null)
-        this.$refs.filetitle.route(this.image.next);
+      if (this.image.next != null) this.$refs.filetitle.route(this.image.next);
     },
     previousImage() {
-      if(this.image.previous != null)
+      if (this.image.previous != null)
         this.$refs.filetitle.route(this.image.previous);
+    },
+    onSocketAnnotating(data) {
+      if (data.image_id !== this.image.id) return;
+
+      if (data.active) {
+        let found = this.annotating.indexOf(data.username);
+        if (found < 0) {
+          this.annotating.push(data.username);
+        }
+      } else {
+        this.annotating.splice(this.annotating.indexOf(data.username), 1);
+      }
     }
   },
   watch: {
@@ -963,8 +1012,11 @@ export default {
         }
       }
     },
-    annotating() {
-      this.removeFromAnnotatingList();
+    annotating: {
+      deep: true,
+      handler() {
+        this.removeFromAnnotatingList();
+      }
     },
     user() {
       this.removeFromAnnotatingList();
@@ -974,6 +1026,7 @@ export default {
     doneLoading() {
       return !this.loading.image && !this.loading.data;
     },
+    ...mapState(useUserStore, ["user"]),
     currentAnnotationLength() {
       if (this.currentCategory == null) return null;
       return this.currentCategory.category.annotations.length;
@@ -995,10 +1048,11 @@ export default {
       if (this.currentCategory == null) {
         return null;
       }
-      if (this.currentAnnotation == null 
-      || this.currentAnnotation.keypointLabels.length === 0 
-      || !this.currentAnnotation.showKeypoints)
-      {
+      if (
+        this.currentAnnotation == null ||
+        this.currentAnnotation.keypointLabels.length === 0 ||
+        !this.currentAnnotation.showKeypoints
+      ) {
         return null;
       }
       if (this.current.keypoint == -1) {
@@ -1006,36 +1060,26 @@ export default {
       }
       return {
         label: [String(this.current.keypoint + 1)],
-        visibility: this.currentAnnotation.getKeypointVisibility(this.current.keypoint)
+        visibility: this.currentAnnotation.getKeypointVisibility(
+          this.current.keypoint
+        )
       };
-    },
-    user() {
-      return this.$store.getters["user/user"];
     }
   },
-  sockets: {
-    annotating(data) {
-      if (data.image_id !== this.image.id) return;
-
-      if (data.active) {
-        let found = this.annotating.indexOf(data.username);
-        if (found < 0) {
-          this.annotating.push(data.username);
-        }
-      } else {
-        this.annotating.splice(this.annotating.indexOf(data.username), 1);
-      }
-    }
+  unmounted() {
+    this.unsubscribe();
   },
-  beforeRouteLeave(to, from, next) {
+  beforeRouteLeave() {
     this.current.annotation = -1;
 
-    this.$nextTick(() => {
-      this.$socket.emit("annotating", {
-        image_id: this.image.id,
-        active: false
+    return new Promise((resolve) => {
+      this.$nextTick(() => {
+        socket.emit("annotating", {
+          image_id: this.image.id,
+          active: false
+        });
+        this.save(() => resolve());
       });
-      this.save(next);
     });
   },
   mounted() {
@@ -1052,9 +1096,10 @@ export default {
     this.initCanvas();
     this.getData();
 
-    this.$socket.emit("annotating", { image_id: this.image.id, active: true });
+    socket.emit("annotating", { image_id: this.image.id, active: true });
   },
   created() {
+    this.unsubscribe = subscribe({ annotating: this.onSocketAnnotating });
     this.paper = new paper.PaperScope();
 
     this.image.id = parseInt(this.identifier);

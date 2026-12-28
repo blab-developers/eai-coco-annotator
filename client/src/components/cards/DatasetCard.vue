@@ -8,7 +8,7 @@
         :src="imageUrl"
         class="card-img-top"
         @error="imageError = true"
-        style="width: 100%; display: block;"
+        style="width: 100%; display: block"
       />
 
       <!-- Card Body -->
@@ -21,9 +21,9 @@
         </span>
 
         <i
-          class="card-text fa fa-ellipsis-v fa-x icon-more"
+          class="card-text fa-solid fa-ellipsis-vertical icon-more"
           :id="'dropdownDataset' + dataset.id"
-          data-toggle="dropdown"
+          data-bs-toggle="dropdown"
           aria-haspopup="true"
           aria-expanded="false"
           aria-hidden="true"
@@ -48,7 +48,7 @@
           <span
             v-for="(category, index) in listCategories"
             :key="index"
-            class="badge badge-pill badge-primary category-badge"
+            class="badge rounded-pill text-white category-badge"
             :style="{ 'background-color': category.color }"
           >
             {{ category.name }}
@@ -61,16 +61,16 @@
         >
           <button
             class="dropdown-item"
-            data-toggle="modal"
-            :data-target="'#datasetEdit' + dataset.id"
+            data-bs-toggle="modal"
+            :data-bs-target="'#datasetEdit' + dataset.id"
           >
             Edit
           </button>
           <button
             v-if="dataset.permissions.owner"
             class="dropdown-item"
-            data-toggle="modal"
-            :data-target="'#datasetShare' + dataset.id"
+            data-bs-toggle="modal"
+            :data-bs-target="'#datasetShare' + dataset.id"
           >
             Share
           </button>
@@ -92,10 +92,7 @@
         </div>
       </div>
 
-      <div
-        v-show="$store.getters['user/loginEnabled']"
-        class="card-footer text-muted"
-      >
+      <div v-show="loginEnabled" class="card-footer text-muted">
         Created by {{ dataset.owner }}
       </div>
     </div>
@@ -108,17 +105,15 @@
             <h5 class="modal-title">{{ dataset.name }}</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Default Categories</label>
+              <div class="mb-3">
+                <label class="form-label">Default Categories</label>
                 <TagsInput
                   v-model="selectedCategories"
                   element-id="changeDataset"
@@ -142,14 +137,14 @@
               type="button"
               class="btn btn-success"
               @click="onSave"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Save
             </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -166,17 +161,15 @@
             <h5 class="modal-title">{{ dataset.name }}</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Users shared with</label>
+              <div class="mb-3">
+                <label class="form-label">Users shared with</label>
                 <TagsInput
                   v-model="sharedUsers"
                   element-id="usersList"
@@ -193,14 +186,14 @@
               type="button"
               class="btn btn-success"
               @click="onShare"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Save
             </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -212,12 +205,17 @@
 </template>
 
 <script>
+import { mapState } from "pinia";
+import { useUserStore } from "@/stores/user";
 import axios from "axios";
-import Metadata from "@/components/Metadata";
+import Metadata from "@/components/Metadata.vue";
 
-import TagsInput from "@/components/TagsInput";
+import TagsInput from "@/components/TagsInput.vue";
 
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import noImageUrl from "@/assets/no-image.png";
+import notFoundImageUrl from "@/assets/404-image.png";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "DatasetCard",
@@ -237,13 +235,13 @@ export default {
       imageError: false,
       selectedCategories: [],
       defaultMetadata: this.dataset.default_annotation_metadata,
-      noImageUrl: require("@/assets/no-image.png"),
-      notFoundImageUrl: require("@/assets/404-image.png"),
+      noImageUrl,
+      notFoundImageUrl,
       sharedUsers: []
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     onImageClick() {
       let identifier = this.dataset.id;
       this.$router.push({ name: "dataset", params: { identifier } });
@@ -264,7 +262,7 @@ export default {
 
       axios
         .get("/api/dataset/" + this.dataset.id + "/coco")
-        .then(reponse => {
+        .then((reponse) => {
           let dataStr =
             "data:text/json;charset=utf-8," +
             encodeURIComponent(JSON.stringify(reponse.data));
@@ -300,7 +298,7 @@ export default {
     },
     createSelectedCategories() {
       let tagValues = Array.from([]);
-      this.listCategories.forEach(category => {
+      this.listCategories.forEach((category) => {
         tagValues.push(category.name);
       });
       this.selectedCategories = tagValues;
@@ -310,6 +308,7 @@ export default {
     }
   },
   computed: {
+    ...mapState(useUserStore, ["loginEnabled"]),
     percent() {
       return 100 * (this.dataset.numberAnnotated / this.dataset.numberImages);
     },
@@ -325,12 +324,12 @@ export default {
     },
     listCategories() {
       let list = [];
-      if (!this.dataset.hasOwnProperty("categories")) return [];
+      if (!Object.hasOwn(this.dataset, "categories")) return [];
       if (this.dataset.categories.length === 0) return [];
 
-      this.dataset.categories.forEach(category => {
+      this.dataset.categories.forEach((category) => {
         let elements = this.categories.filter(
-          element => element.id === category
+          (element) => element.id === category
         );
 
         if (elements.length === 1) {
@@ -342,7 +341,7 @@ export default {
     },
     categoryTags() {
       let tags = {};
-      this.categories.forEach(category => {
+      this.categories.forEach((category) => {
         tags[category.name] = category.name;
       });
 
@@ -350,7 +349,7 @@ export default {
     },
     users() {
       let users = {};
-      this.$parent.users.forEach(user => {
+      this.$parent.users.forEach((user) => {
         users[user.username] = user.username;
       });
 

@@ -2,19 +2,21 @@
   <div v-show="keypoint.isActive">
     <PanelText name="Settings for next Keypoint" />
     <div class="input-group tool-input-group">
-      <div class="input-group-prepend tool-option-pre">
-        <span class="input-group-text tool-option-font">Label</span>
-      </div>
-      <div class="form-control tool-option-input text-left">
+      <span class="input-group-text tool-option-font">Label</span>
+      <div class="form-control tool-option-input text-start">
         {{ keypointLabel }}
       </div>
     </div>
-    <PanelInputDropdown name="Visibility" v-model="visibility" :values="visibilityOptions" />
+    <PanelInputDropdown
+      name="Visibility"
+      v-model="visibility"
+      :values="visibilityOptions"
+    />
   </div>
 </template>
 <script>
-import PanelText from "@/components/PanelText";
-import PanelInputDropdown from "@/components/PanelInputDropdown";
+import PanelText from "@/components/PanelText.vue";
+import PanelInputDropdown from "@/components/PanelInputDropdown.vue";
 import { VisibilityOptions } from "@/libs/keypoints";
 export default {
   name: "KeypointPanel",
@@ -25,15 +27,15 @@ export default {
       required: true
     },
     currentAnnotation: {
-      required: true,
-      validator: prop => typeof prop === "object" || prop === undefined
+      type: Object,
+      default: null
     }
   },
   data() {
     return {
       visibility: 2,
       label: -1,
-      visibilityOptions: VisibilityOptions,
+      visibilityOptions: VisibilityOptions
     };
   },
   computed: {
@@ -53,9 +55,6 @@ export default {
 <style scoped>
 .tool-input-group {
   padding-top: 3px;
-}
-.tool-option-pre {
-  background-color: #383c4a;
 }
 .tool-option-font {
   border-color: #4b5162;

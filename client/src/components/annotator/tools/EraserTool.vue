@@ -1,5 +1,5 @@
 <script>
-import paper from "paper";
+import paper from "@/paper";
 import tool from "@/mixins/toolBar/tool";
 
 export default {
@@ -127,7 +127,6 @@ export default {
       if (this.eraser.brush != null)
         this.eraser.brush.strokeWidth = newScale * this.scaleFactor;
     }
-  },
-  mounted() {}
+  }
 };
 </script>

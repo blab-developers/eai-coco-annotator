@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import PanelToggle from "@/components/PanelToggle";
+import PanelToggle from "@/components/PanelToggle.vue";
 
 export default {
   name: "SelectPanel",

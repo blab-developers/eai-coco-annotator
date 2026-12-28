@@ -1,5 +1,5 @@
 <script>
-import paper from "paper";
+import paper from "@/paper";
 import tool from "@/mixins/toolBar/tool";
 import MagicWand from "./magic-wand";
 
@@ -8,21 +8,21 @@ export default {
   mixins: [tool],
   props: {
     width: {
-      type: null,
-      required: true
+      type: Number,
+      default: 0
     },
     height: {
-      type: null,
-      required: true
+      type: Number,
+      default: 0
     },
     imageData: {
       required: true,
-      validator: prop => typeof prop === "object" || prop === null
+      validator: (prop) => typeof prop === "object" || prop === null
     }
   },
   data() {
     return {
-      icon: "fa-magic",
+      icon: "fa-wand-magic-sparkles",
       name: "Magic Wand",
       imageInfo: {},
       cursor: "crosshair",
@@ -76,14 +76,14 @@ export default {
       rad = rad < 1 ? 1 : Math.abs(rad);
       mask = MagicWand.gaussBlurOnlyBorder(mask, rad);
 
-      let contours = MagicWand.traceContours(mask).filter(x => !x.inner);
+      let contours = MagicWand.traceContours(mask).filter((x) => !x.inner);
 
       if (contours[0]) {
         let centerX = image.width / 2;
         let centerY = image.height / 2;
 
         let points = contours[0].points;
-        points = points.map(pt => ({
+        points = points.map((pt) => ({
           x: pt.x + 0.5 - centerX,
           y: pt.y + 0.5 - centerY
         }));

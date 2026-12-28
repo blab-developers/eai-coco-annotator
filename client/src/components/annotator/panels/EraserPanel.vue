@@ -15,8 +15,8 @@
 </template>
 
 <script>
-import PanelInputString from "@/components/PanelInputString";
-import PanelInputNumber from "@/components/PanelInputNumber";
+import PanelInputString from "@/components/PanelInputString.vue";
+import PanelInputNumber from "@/components/PanelInputNumber.vue";
 
 export default {
   name: "EraserPanel",

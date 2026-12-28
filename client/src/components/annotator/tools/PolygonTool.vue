@@ -1,10 +1,11 @@
 <script>
-import paper from "paper";
+import paper from "@/paper";
 import tool from "@/mixins/toolBar/tool";
 import UndoAction from "@/undo";
 
 import { invertColor } from "@/libs/colors";
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "PolygonTool",
@@ -51,7 +52,7 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addUndo", "removeUndos"]),
+    ...mapActions(useEditorStore, ["addUndo", "removeUndos"]),
     export() {
       return {
         guidance: this.polygon.guidance,
@@ -209,7 +210,7 @@ export default {
       }
 
       this.removeUndos(this.actionTypes.ADD_POINTS);
-	  this.$parent.save();
+      this.$parent.save();
       return true;
     },
     removeLastPoint() {
@@ -267,7 +268,6 @@ export default {
       }
     }
   },
-  created() {},
   mounted() {
     this.tool.minDistance = this.minDistance;
   }

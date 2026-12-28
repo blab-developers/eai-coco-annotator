@@ -38,7 +38,7 @@ export default {
       if (this.include.coco) {
         let url = "/api/image/" + this.image.id + "/coco";
 
-        axios.get(url).then(response => {
+        axios.get(url).then((response) => {
           let dataStr =
             "data:text/json;charset=utf-8," +
             encodeURIComponent(JSON.stringify(response.data));

@@ -18,7 +18,7 @@
 </template>
 
 <script>
-import PanelInputNumber from "@/components/PanelInputNumber";
+import PanelInputNumber from "@/components/PanelInputNumber.vue";
 
 export default {
   name: "MagicWandPanel",

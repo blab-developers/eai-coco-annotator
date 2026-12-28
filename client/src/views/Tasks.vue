@@ -7,9 +7,11 @@
     >
       <div class="container">
         <h2 class="text-center">Tasks</h2>
-        <p class="text-center"><b>{{ total }}</b> tasks are running</p>
-      
-        <hr>
+        <p class="text-center">
+          <b>{{ total }}</b> tasks are running
+        </p>
+
+        <hr />
 
         <TaskGroup
           v-for="group in groups"
@@ -17,7 +19,6 @@
           :name="group"
           :tasks="groupping[group]"
         />
-
       </div>
     </div>
   </div>
@@ -25,10 +26,11 @@
 
 <script>
 import toastrs from "@/mixins/toastrs";
-import TaskGroup from "@/components/tasks/TaskGroup";
+import TaskGroup from "@/components/tasks/TaskGroup.vue";
 import Tasks from "@/models/tasks";
 
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "Tasks",
@@ -41,12 +43,12 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage() {
       let process = "Loading tasks";
       this.addProcess(process);
       Tasks.all()
-        .then(response => {
+        .then((response) => {
           this.tasks = response.data;
           if (this.taskToShow != null) {
             this.showTask(this.taskToShow);
@@ -57,7 +59,7 @@ export default {
     showTask(taskId) {
       if (taskId == null) return;
 
-      let task = this.tasks.find(t => t.id == taskId);
+      let task = this.tasks.find((t) => t.id == taskId);
       if (task == null) return;
       task.show = true;
     }
@@ -72,20 +74,17 @@ export default {
 
       return parseInt(taskId);
     },
-    user() {
-      return this.$store.state.user.user;
-    },
     groups() {
       return Object.keys(this.groupping);
     },
     groupping() {
       let groupping = {};
 
-      this.tasks.forEach(task => {
-        if (task.hasOwnProperty("group")) {
+      this.tasks.forEach((task) => {
+        if (Object.hasOwn(task, "group")) {
           let group = task.group;
 
-          if (!groupping.hasOwnProperty(group)) groupping[group] = [];
+          if (!Object.hasOwn(groupping, group)) groupping[group] = [];
 
           groupping[group].push(task);
         }

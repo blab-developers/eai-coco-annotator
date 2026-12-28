@@ -1,12 +1,15 @@
 <template>
   <div style="margin: 10px">
     <div class="card">
-
-      <div class="card-header text-left" @click="showTasks = !showTasks">
+      <div class="card-header text-start" @click="showTasks = !showTasks">
         {{ name }}
 
         <span style="float: right; color: light-gray">
-          {{ runningTasks.length }} of {{ tasks.length }} task<span v-show="tasks.length != 1">s</span> running
+          {{ runningTasks.length }} of {{ tasks.length }} task<span
+            v-show="tasks.length != 1"
+            >s</span
+          >
+          running
         </span>
       </div>
 
@@ -18,7 +21,7 @@
 </template>
 
 <script>
-import Task from "@/components/tasks/Task";
+import Task from "@/components/tasks/Task.vue";
 
 export default {
   name: "TaskGroup",
@@ -40,7 +43,7 @@ export default {
   },
   computed: {
     runningTasks() {
-      return this.tasks.filter(t => t.progress < 100);
+      return this.tasks.filter((t) => t.progress < 100);
     }
   }
 };

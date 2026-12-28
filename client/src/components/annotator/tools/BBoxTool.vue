@@ -1,11 +1,11 @@
 <script>
-import paper from "paper";
+import paper from "@/paper";
 import tool from "@/mixins/toolBar/tool";
-import UndoAction from "@/undo";
 
 import { invertColor } from "@/libs/colors";
 import { BBox } from "@/libs/bbox";
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "BBoxTool",
@@ -50,7 +50,7 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addUndo", "removeUndos"]),
+    ...mapActions(useEditorStore, ["removeUndos"]),
     export() {
       return {
         completeDistance: this.polygon.completeDistance,
@@ -68,13 +68,13 @@ export default {
     createBBox(event) {
       this.polygon.path = new paper.Path(this.polygon.pathOptions);
       this.bbox = new BBox(event.point);
-      this.bbox.getPoints().forEach(point => this.polygon.path.add(point));
+      this.bbox.getPoints().forEach((point) => this.polygon.path.add(point));
     },
 
     modifyBBox(event) {
       this.polygon.path = new paper.Path(this.polygon.pathOptions);
       this.bbox.modifyPoint(event.point);
-      this.bbox.getPoints().forEach(point => this.polygon.path.add(point));
+      this.bbox.getPoints().forEach((point) => this.polygon.path.add(point));
     },
     /**
      * Frees current bbox
@@ -206,8 +206,6 @@ export default {
         this.color.circle = null;
       }
     }
-  },
-  created() {},
-  mounted() {}
+  }
 };
 </script>

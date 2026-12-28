@@ -30,24 +30,24 @@
         </div>
 
         <div class="row justify-content-md-center" style="padding-bottom: 10px">
-          <div class="col-md-2 text-right">
+          <div class="col-md-2 text-end">
             <span>Instance Type</span>
           </div>
           <div class="col-md-2">
-            <select v-model="type" class="form-control form-control-sm">
+            <select v-model="type" class="form-select form-select-sm">
               <option value="all">All</option>
               <option value="annotation">Annotations</option>
               <option value="category">Categories</option>
               <option value="dataset">Datasets</option>
             </select>
           </div>
-          <div class="col-md-2 text-right">
+          <div class="col-md-2 text-end">
             <span>Limit</span>
           </div>
           <div class="col-md-2">
             <select
               v-model="limit"
-              class="form-control form-control-sm text-inline"
+              class="form-select form-select-sm text-inline"
             >
               <option>50</option>
               <option>100</option>
@@ -81,14 +81,14 @@
                 <td>{{ undo.name }}</td>
                 <td>
                   <i
-                    class="fa fa-undo text-center undo-icon"
+                    class="fa-solid fa-rotate-left text-center undo-icon"
                     aria-hidden="true"
                     @click="undoModel(undo.id, undo.instance)"
                   />
                 </td>
                 <td>
                   <i
-                    class="fa fa-remove text-center delete-icon"
+                    class="fa-solid fa-xmark text-center delete-icon"
                     aria-hidden="true"
                     @click="deleteModel(undo.id, undo.instance)"
                   />
@@ -105,7 +105,8 @@
 <script>
 import Undo from "@/models/undos";
 
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "Undo",
@@ -117,13 +118,13 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage() {
       let process = "Loading undo for " + this.type + " instance type";
       this.addProcess(process);
 
       Undo.all(this.limit, this.type)
-        .then(response => {
+        .then((response) => {
           this.undos = response.data;
         })
         .finally(() => this.removeProcess(process));
@@ -150,7 +151,7 @@ export default {
   border: none !important;
 }
 
-.fa {
+.fa-solid {
   margin: 0;
   padding: 2px;
 }

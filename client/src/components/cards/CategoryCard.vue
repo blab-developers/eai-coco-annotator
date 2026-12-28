@@ -2,15 +2,22 @@
   <div class="col-md-3">
     <div class="card mb-4 box-shadow" @click="onCardClick">
       <div class="card-body">
-        <span class="d-inline-block text-truncate" style="max-width: 75%; float: left">
-          <i class="fa fa-circle color-icon" aria-hidden="true" :style="{ color: category.color }" />
+        <span
+          class="d-inline-block text-truncate"
+          style="max-width: 75%; float: left"
+        >
+          <i
+            class="fa-solid fa-circle color-icon"
+            aria-hidden="true"
+            :style="{ color: category.color }"
+          />
           <strong class="card-title">{{ category.name }}</strong>
         </span>
 
         <i
-          class="card-text fa fa-ellipsis-v fa-x icon-more"
+          class="card-text fa-solid fa-ellipsis-vertical icon-more"
           :id="'dropdownCategory' + category.id"
-          data-toggle="dropdown"
+          data-bs-toggle="dropdown"
           aria-haspopup="true"
           aria-expanded="false"
           aria-hidden="true"
@@ -26,51 +33,62 @@
           <p v-else>No annotations use this category</p>
         </div>
 
-        <div class="dropdown-menu" :aria-labelledby="'dropdownCategory' + category.id">
+        <div
+          class="dropdown-menu"
+          :aria-labelledby="'dropdownCategory' + category.id"
+        >
           <a class="dropdown-item" @click="onDeleteClick">Delete</a>
           <!--<a class="dropdown-item" @click="onDownloadClick"
             >Download COCO & Images</a
           >-->
           <button
             class="dropdown-item"
-            data-toggle="modal"
-            :data-target="'#categoryEdit' + category.id"
-          >Edit</button>
+            data-bs-toggle="modal"
+            :data-bs-target="'#categoryEdit' + category.id"
+          >
+            Edit
+          </button>
         </div>
       </div>
 
-      <div
-        v-show="$store.getters['user/loginEnabled']"
-        class="card-footer text-muted"
-      >Created by {{ category.creator }}</div>
+      <div v-show="loginEnabled" class="card-footer text-muted">
+        Created by {{ category.creator }}
+      </div>
     </div>
 
-    <div class="modal fade" role="dialog" ref="category_settings"
-        :id="'categoryEdit' + category.id" >
+    <div
+      class="modal fade"
+      role="dialog"
+      ref="category_settings"
+      :id="'categoryEdit' + category.id"
+    >
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">Category: {{ category.name }}</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">&times;</span>
-            </button>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Name</label>
+              <div class="mb-3">
+                <label class="form-label">Name</label>
                 <input
                   type="text"
                   :value="name"
                   required="true"
                   class="form-control"
-                  :class="{'is-invalid': name.length === 0}"
+                  :class="{ 'is-invalid': name.length === 0 }"
                   @input="name = $event.target.value"
                 />
               </div>
 
-              <div class="form-group">
-                <label>Supercategory</label>
+              <div class="mb-3">
+                <label class="form-label">Supercategory</label>
                 <input
                   type="text"
                   class="form-control"
@@ -79,14 +97,14 @@
                 />
               </div>
 
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">Color</label>
                 <div class="col-sm-9">
                   <input v-model="color" type="color" class="form-control" />
                 </div>
               </div>
 
-              <div class="form-group">
+              <div class="mb-3">
                 <KeypointsDefinition
                   ref="keypoints"
                   v-model="keypoint"
@@ -103,9 +121,17 @@
               @click="onUpdateClick"
               :disabled="!isFormValid"
               :class="{ disabled: !isFormValid }"
-              data-dismiss="modal"
-            >Update</button>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              data-bs-dismiss="modal"
+            >
+              Update
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Close
+            </button>
           </div>
         </div>
       </div>
@@ -114,13 +140,11 @@
 </template>
 
 <script>
+import { mapState } from "pinia";
+import { useUserStore } from "@/stores/user";
 import axios from "axios";
 import toastrs from "@/mixins/toastrs";
-// import TagsInput from "@/components/TagsInput";
-import KeypointsDefinition from "@/components/KeypointsDefinition";
-import JQuery from "jquery";
-
-let $ = JQuery;
+import KeypointsDefinition from "@/components/KeypointsDefinition.vue";
 
 export default {
   name: "CategoryCard",
@@ -135,10 +159,10 @@ export default {
       keypoint: {
         labels: [...this.category.keypoint_labels],
         edges: [...this.category.keypoint_edges],
-        colors: [...this.category.keypoint_colors],
+        colors: [...this.category.keypoint_colors]
       },
       name: this.category.name,
-      isMounted: false,
+      isMounted: false
     };
   },
   props: {
@@ -148,6 +172,7 @@ export default {
     }
   },
   computed: {
+    ...mapState(useUserStore, ["loginEnabled"]),
     isFormValid() {
       return (
         this.isMounted &&
@@ -169,7 +194,7 @@ export default {
       this.keypoint = {
         labels: [...this.category.keypoint_labels],
         edges: [...this.category.keypoint_edges],
-        colors: [...this.category.keypoint_colors],
+        colors: [...this.category.keypoint_colors]
       };
     },
     onCardClick() {},
@@ -188,7 +213,7 @@ export default {
           metadata: this.metadata,
           keypoint_edges: this.keypoint.edges,
           keypoint_labels: this.keypoint.labels,
-          keypoint_colors: this.keypoint.colors,
+          keypoint_colors: this.keypoint.colors
         })
         .then(() => {
           this.axiosReqestSuccess(
@@ -204,7 +229,7 @@ export default {
           this.category.keypoint_colors = [...this.keypoint.colors];
           this.$parent.updatePage();
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError(
             "Updating Category",
             error.response.data.message
@@ -214,8 +239,10 @@ export default {
     }
   },
   mounted() {
-    $(this.$refs.category_settings).on(
-      "hidden.bs.modal", this.resetCategorySettings);
+    this.$refs.category_settings.addEventListener(
+      "hidden.bs.modal",
+      this.resetCategorySettings
+    );
     this.isMounted = true;
   }
 };

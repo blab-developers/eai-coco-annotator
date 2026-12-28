@@ -6,7 +6,7 @@
 
 <script>
 export default {
-  name: "PanelButton",
+  name: "PanelText",
   props: {
     name: {
       type: String,

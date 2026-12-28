@@ -7,9 +7,7 @@
     >
       <div class="container">
         <h2 class="text-center">Sorry! 404 Error</h2>
-        <p class="text-center">
-          Could not find the page you are looking for.
-        </p>
+        <p class="text-center">Could not find the page you are looking for.</p>
       </div>
     </div>
   </div>
@@ -21,5 +19,4 @@ export default {
 };
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

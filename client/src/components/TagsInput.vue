@@ -6,7 +6,7 @@
         v-for="(badge, index) in tagBadges"
         :key="index"
       >
-        <span v-html="badge"></span>
+        <span>{{ badge }}</span>
 
         <i
           href="#"
@@ -21,7 +21,7 @@
         :placeholder="showPlaceholder ? placeholder : ''"
         v-model="input"
         @keydown.enter.prevent="tagFromInput"
-        @keydown.8="removeLastTag"
+        @keydown.delete="removeLastTag"
         @keydown.down="nextSearchResult"
         @keydown.up="prevSearchResult"
         @keydown.exact="onKeyDown"
@@ -29,7 +29,6 @@
         @keyup.exact="searchTag"
         @focus="onFocus"
         @blur="hideTypeahead"
-        @value="tags"
       />
 
       <input
@@ -97,7 +96,7 @@ export default {
         return {};
       }
     },
-    value: {
+    modelValue: {
       type: [Array, String],
       default: () => {
         return [];
@@ -155,6 +154,14 @@ export default {
     }
   },
 
+  emits: [
+    "update:modelValue",
+    "initialized",
+    "tag-added",
+    "tag-removed",
+    "tags-updated"
+  ],
+
   data() {
     return {
       badgeId: 0,
@@ -180,7 +187,7 @@ export default {
   computed: {
     showPlaceholder() {
       if (this.onlyExistingTags) {
-        if (this.value.length === Object.keys(this.existingTags).length) {
+        if (this.modelValue.length === Object.keys(this.existingTags).length) {
           return false;
         }
       }
@@ -189,15 +196,18 @@ export default {
   },
 
   watch: {
-    tags() {
-      // Updating the hidden input
-      this.hiddenInput = this.tags.join(",");
+    tags: {
+      deep: true,
+      handler() {
+        // Updating the hidden input
+        this.hiddenInput = this.tags.join(",");
 
-      // Update the bound v-model value
-      this.$emit("input", this.tags);
+        // Update the bound v-model value
+        this.$emit("update:modelValue", this.tags);
+      }
     },
 
-    value() {
+    modelValue() {
       this.tagsFromValue();
     }
   },
@@ -262,7 +272,7 @@ export default {
 
       // Attach the tag if it hasn't been attached yet
       if (!this.tagSelected(slug)) {
-        this.tagBadges.push(text.replace(/\s/g, "&nbsp;"));
+        this.tagBadges.push(text.replace(/\s/g, "\u00a0"));
         this.tags.push(slug);
       }
 
@@ -271,7 +281,8 @@ export default {
       this.$emit("tags-updated");
     },
 
-    removeLastTag() {
+    removeLastTag(event) {
+      if (event.key !== "Backspace") return;
       if (!this.input.length && this.deleteOnBackspace) {
         this.removeTag(this.tags.length - 1);
       }
@@ -380,10 +391,10 @@ export default {
      * Replace the currently selected tags with the tags from the value
      */
     tagsFromValue() {
-      if (this.value && this.value.length) {
-        let tags = Array.isArray(this.value)
-          ? this.value
-          : this.value.split(",");
+      if (this.modelValue && this.modelValue.length) {
+        let tags = Array.isArray(this.modelValue)
+          ? this.modelValue
+          : this.modelValue.split(",");
 
         if (this.tags == tags) {
           return;
@@ -391,7 +402,7 @@ export default {
 
         this.clearTags();
 
-        tags.forEach(slug => {
+        tags.forEach((slug) => {
           let existingTag = this.existingTags[slug];
           let text = existingTag ? existingTag : slug;
 
@@ -419,7 +430,7 @@ export default {
       }
 
       let searchSlug = this.makeSlug(slug);
-      let found = this.tags.find(value => {
+      let found = this.tags.find((value) => {
         return searchSlug == this.makeSlug(value);
       });
 

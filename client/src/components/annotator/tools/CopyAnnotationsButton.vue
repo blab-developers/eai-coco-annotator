@@ -2,10 +2,10 @@
   <div>
     <i
       v-tooltip.right="name"
-      class="fa fa-x fa-clone"
+      class="fa-solid fa-clone"
       style="color: white"
-      data-toggle="modal"
-      data-target="#copyAnnotations"
+      data-bs-toggle="modal"
+      data-bs-target="#copyAnnotations"
     ></i>
     <br />
     <!-- Modal -->
@@ -26,12 +26,10 @@
             </h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form novalidate="true">
@@ -41,7 +39,7 @@
                 style="float: left"
                 @click="fromId = previous.toString()"
               >
-                <i class="fa fa-arrow-left"></i> Previous Image
+                <i class="fa-solid fa-arrow-left"></i> Previous Image
               </button>
               <button
                 type="button"
@@ -49,11 +47,11 @@
                 style="float: right; margin-left: 8px"
                 @click="fromId = next.toString()"
               >
-                Next Image <i class="fa fa-arrow-right"></i>
+                Next Image <i class="fa-solid fa-arrow-right"></i>
               </button>
 
-              <div class="form-group">
-                <label>Image ID</label>
+              <div class="mb-3">
+                <label class="form-label">Image ID</label>
                 <input
                   v-model="fromId"
                   :class="{
@@ -66,8 +64,8 @@
                 <div class="invalid-feedback">{{ validImageId }}</div>
               </div>
 
-              <div class="form-group">
-                <label>Copy Only Selected Categories</label>
+              <div class="mb-3">
+                <label class="form-label">Copy Only Selected Categories</label>
                 <TagsInput
                   v-model="selectedCategories"
                   element-id="categoriesToCopy"
@@ -99,13 +97,12 @@
 
 <script>
 import axios from "axios";
-import JQuery from "jquery";
+import { Modal } from "bootstrap";
 
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 import toastrs from "@/mixins/toastrs";
-import TagsInput from "@/components/TagsInput";
-
-let $ = JQuery;
+import TagsInput from "@/components/TagsInput.vue";
 
 export default {
   name: "CopyAnnotationsButton",
@@ -138,9 +135,9 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess", "resetUndo"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     close() {
-      $("#copyAnnotations").modal("hide");
+      Modal.getOrCreateInstance(this.$refs.modal).hide();
     },
     copyAnnotations() {
       if (this.validImageId !== "") return;
@@ -148,7 +145,7 @@ export default {
 
       let process = "Copying annotations from " + this.fromId;
       let categories = [];
-      this.selectedCategories.forEach(category =>
+      this.selectedCategories.forEach((category) =>
         categories.push(parseInt(category))
       );
 
@@ -168,7 +165,7 @@ export default {
           .then(() => {
             this.$parent.getData();
           })
-          .catch(error => {
+          .catch((error) => {
             this.axiosReqestError(
               "Copying Annotations",
               error.response.data.message
@@ -183,7 +180,7 @@ export default {
       immediate: true,
       handler(newCategories) {
         let tags = [];
-        newCategories.forEach(category => {
+        newCategories.forEach((category) => {
           tags.push(category.id.toString());
         });
         this.selectedCategories = tags;
@@ -205,7 +202,7 @@ export default {
     },
     categoryTags() {
       let tags = {};
-      this.categories.forEach(category => {
+      this.categories.forEach((category) => {
         tags[category.id] = category.name;
       });
 

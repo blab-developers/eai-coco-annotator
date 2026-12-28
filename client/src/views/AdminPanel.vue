@@ -20,8 +20,8 @@
             <button
               type="button"
               class="btn btn-success"
-              data-toggle="modal"
-              data-target="#createUser"
+              data-bs-toggle="modal"
+              data-bs-target="#createUser"
             >
               Create User
             </button>
@@ -32,13 +32,13 @@
         </div>
 
         <div class="row justify-content-md-center" style="padding-bottom: 10px">
-          <div class="col-md-2 text-right">
+          <div class="col-md-2 text-end">
             <span>Limit</span>
           </div>
           <div class="col-md-2">
             <select
               v-model="limit"
-              class="form-control form-control-sm text-inline"
+              class="form-select form-select-sm text-inline"
             >
               <option>50</option>
               <option>100</option>
@@ -67,13 +67,16 @@
                 <td>{{ user.username }}</td>
                 <td>{{ user.name }}</td>
                 <td>
-                  <i v-if="user.is_admin" class="fa fa-circle text-center" />
-                  <i v-else class="fa fa-circle-thin text-center" />
+                  <i
+                    v-if="user.is_admin"
+                    class="fa-solid fa-circle text-center"
+                  />
+                  <i v-else class="fa-regular fa-circle text-center" />
                 </td>
-                <!-- <td><i class="fa fa-pencil text-center edit-icon" @click="editUser(user)" /></td> -->
+                <!-- <td><i class="fa-solid fa-pencil text-center edit-icon" @click="editUser(user)" /></td> -->
                 <td>
                   <i
-                    class="fa fa-remove text-center delete-icon"
+                    class="fa-solid fa-xmark text-center delete-icon"
                     @click="deleteUser(user)"
                   />
                 </td>
@@ -91,20 +94,18 @@
             <h5 class="modal-title">Create a User</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
               <div
-                class="form-group"
+                class="mb-3"
                 :class="{ 'was-validated': create.username.length !== 0 }"
               >
-                <label>Username</label>
+                <label class="form-label">Username</label>
                 <input
                   v-model="create.username"
                   class="form-control"
@@ -113,10 +114,10 @@
                 />
               </div>
               <div
-                class="form-group"
+                class="mb-3"
                 :class="{ 'was-validated': create.password.length !== 0 }"
               >
-                <label>Password</label>
+                <label class="form-label">Password</label>
                 <input
                   v-model="create.password"
                   class="form-control"
@@ -125,10 +126,10 @@
                 />
               </div>
               <div
-                class="form-group"
+                class="mb-3"
                 :class="{ 'was-validated': create.name.length !== 0 }"
               >
-                <label>Name</label>
+                <label class="form-label">Name</label>
                 <input
                   v-model="create.name"
                   class="form-control"
@@ -153,7 +154,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -167,7 +168,8 @@
 <script>
 import AdminPanel from "@/models/admin";
 import toastrs from "@/mixins/toastrs";
-import { mapMutations } from "vuex";
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "AdminPanel",
@@ -186,13 +188,13 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage() {
       let process = "Loading users";
       this.addProcess(process);
 
       AdminPanel.getUsers(this.limit)
-        .then(response => {
+        .then((response) => {
           this.users = response.data.users;
           this.total = response.data.total;
         })
@@ -203,7 +205,7 @@ export default {
 
       AdminPanel.createUser(this.create)
         .then(this.updatePage)
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError("Create User", error.response.data.message);
         });
     },
@@ -218,7 +220,7 @@ export default {
 
       AdminPanel.deleteUser(user.username)
         .then(this.updatePage)
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError("Create User", error.response.data.message);
         });
     }
@@ -237,7 +239,7 @@ export default {
   border: none !important;
 }
 
-.fa {
+.fa-solid {
   margin: 0;
   padding: 2px;
 }

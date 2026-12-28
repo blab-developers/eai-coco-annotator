@@ -1,37 +1,34 @@
 <template>
-  <div
-    @mouseenter="onMouseEnter"
-    @mouseleave="onMouseLeave"
-  >
+  <div @mouseenter="onMouseEnter" @mouseleave="onMouseLeave">
     <li
       v-show="showSideMenu"
-      class="list-group-item btn btn-link btn-sm text-left"
+      class="list-group-item btn btn-link btn-sm text-start"
       :style="{ 'background-color': backgroundColor, color: 'white' }"
     >
       <div @click="isVisible = !isVisible">
         <i
           v-if="isVisible"
-          class="fa fa-eye annotation-icon"
+          class="fa-solid fa-eye annotation-icon"
           :style="{ float: 'left', 'padding-right': '10px', color: color }"
         />
         <i
           v-else
-          class="fa fa-eye-slash annotation-icon"
+          class="fa-solid fa-eye-slash annotation-icon"
           style="float: left; padding-right: 10px; color: gray"
         />
       </div>
 
       <button
-          class="btn btn-sm btn-link collapsed text-left annotation-text"
-          :style="{
-            float: 'left',
-            width: '70%',
-            color: isVisible ? 'white' : 'gray'
-          }"
-          aria-expanded="false"
-          :aria-controls="'collapse_keypoints' + annotation.id"
-          @click="onAnnotationClick(!showKeypoints);"
-        >
+        class="btn btn-sm btn-link collapsed text-start annotation-text"
+        :style="{
+          float: 'left',
+          width: '70%',
+          color: isVisible ? 'white' : 'gray'
+        }"
+        aria-expanded="false"
+        :aria-controls="'collapse_keypoints' + annotation.id"
+        @click="onAnnotationClick(!showKeypoints)"
+      >
         <template v-if="name.length === 0">
           {{ index + 1 }}
         </template>
@@ -43,55 +40,61 @@
         <i v-else style="padding-left: 5px; color: lightgray"
           >(id: {{ annotation.id }})</i
         >
-
-        </button>
+      </button>
 
       <i
-        class="fa fa-gear annotation-icon"
-        style="float:right"
-        data-toggle="modal"
-        :data-target="'#annotationSettings' + annotation.id"
+        class="fa-solid fa-gear annotation-icon"
+        style="float: right"
+        data-bs-toggle="modal"
+        :data-bs-target="'#annotationSettings' + annotation.id"
       />
       <i
         @click="deleteAnnotation"
-        class="fa fa-trash-o annotation-icon"
-        style="float:right"
+        class="fa-regular fa-trash-can annotation-icon"
+        style="float: right"
       />
     </li>
 
-    <ul v-show="showKeypoints" ref="collapse_keypoints"
-        class="list-group keypoint-list">
-      <li v-for="(kp, index) in keypointListView" :key="index"
-          :style="{'background-color': kp.backgroundColor}"
-          class="list-group-item text-left keypoint-item">
+    <ul
+      v-show="showKeypoints"
+      ref="collapse_keypoints"
+      class="list-group keypoint-list"
+    >
+      <li
+        v-for="(kp, kpIndex) in keypointListView"
+        :key="kpIndex"
+        :style="{ 'background-color': kp.backgroundColor }"
+        class="list-group-item text-start keypoint-item"
+      >
         <div>
-          <i class="fa fa-map-marker keypoint-icon"
-              :style="{ color: kp.iconColor}"
-              />
+          <i
+            class="fa-solid fa-location-dot keypoint-icon"
+            :style="{ color: kp.iconColor }"
+          />
         </div>
         <a
-          @click="onAnnotationKeypointClick(index)"
+          @click="onAnnotationKeypointClick(kpIndex)"
           :style="{
             float: 'left',
             width: '70%',
             color: 'white'
           }"
         >
-          <span> {{ kp.label }} </span> 
+          <span> {{ kp.label }} </span>
         </a>
         <i
           v-if="kp.visibility !== 0"
-          @click="onAnnotationKeypointSettingsClick(index)"
-          class="fa fa-gear annotation-icon"
-          style="float:right; color: lightgray;"
-          data-toggle="modal"
-          :data-target="'#keypointSettings' + annotation.id"
+          @click="onAnnotationKeypointSettingsClick(kpIndex)"
+          class="fa-solid fa-gear annotation-icon"
+          style="float: right; color: lightgray"
+          data-bs-toggle="modal"
+          :data-bs-target="'#keypointSettings' + annotation.id"
         />
         <i
           v-if="kp.visibility !== 0"
-          @click="onDeleteKeypointClick(index)"
-          class="fa fa-trash-o annotation-icon"
-          style="float:right; color: lightgray;"
+          @click="onDeleteKeypointClick(kpIndex)"
+          class="fa-regular fa-trash-can annotation-icon"
+          style="float: right; color: lightgray"
         />
       </li>
     </ul>
@@ -101,6 +104,7 @@
       tabindex="-1"
       role="dialog"
       :id="'keypointSettings' + annotation.id"
+      ref="keypointSettings"
     >
       <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -110,21 +114,25 @@
             </h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-3 col-form-label">Visibility</label>
                 <div class="col-sm-8">
-                  <select v-model="keypoint.visibility" class="form-control">
-                    <option v-for="(desc, label) in visibilityOptions" 
-                      :key="label" :value="label" :selected="keypoint.visibility == label">{{desc}}</option>
+                  <select v-model="keypoint.visibility" class="form-select">
+                    <option
+                      v-for="(desc, label) in visibilityOptions"
+                      :key="label"
+                      :value="label"
+                      :selected="keypoint.visibility == label"
+                    >
+                      {{ desc }}
+                    </option>
                   </select>
                 </div>
               </div>
@@ -134,7 +142,7 @@
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -148,6 +156,7 @@
       tabindex="-1"
       role="dialog"
       :id="'annotationSettings' + annotation.id"
+      ref="annotationSettings"
     >
       <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -158,31 +167,29 @@
             </h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-3 col-form-label">Color</label>
                 <div class="col-sm-8">
                   <input v-model="color" type="color" class="form-control" />
                 </div>
               </div>
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-3 col-form-label">Name</label>
                 <div class="col-sm-8">
                   <input v-model="name" class="form-control" />
                 </div>
               </div>
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-3 col-form-label">Category</label>
                 <div class="col-sm-8">
-                  <select class="form-control" @change="setCategory">
+                  <select class="form-select" @change="setCategory">
                     <option
                       v-for="option in allCategories"
                       :selected="annotation.category_id === option.value"
@@ -205,14 +212,14 @@
               @click="deleteAnnotation"
               type="button"
               class="btn btn-danger"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Delete
             </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -224,25 +231,23 @@
 </template>
 
 <script>
-import paper from "paper";
+import { Modal } from "bootstrap";
+import { mapActions } from "pinia";
+import paper from "@/paper";
 import axios from "axios";
 import simplifyjs from "simplify-js";
-import JQuery from "jquery";
 
 import { Keypoint, Keypoints, VisibilityOptions } from "@/libs/keypoints";
-import { mapMutations } from "vuex";
+import { socket, subscribe } from "@/socket";
+import { useEditorStore } from "@/stores/editor";
 import UndoAction from "@/undo";
 
-import TagsInput from "@/components/TagsInput";
-import Metadata from "@/components/Metadata";
-
-let $ = JQuery;
+import Metadata from "@/components/Metadata.vue";
 
 export default {
   name: "Annotation",
   components: {
-    Metadata,
-    TagsInput
+    Metadata
   },
   props: {
     annotation: {
@@ -298,6 +303,7 @@ export default {
       default: () => []
     }
   },
+  emits: ["click", "deleted", "keypoint-click", "keypoints-complete"],
   data() {
     return {
       isVisible: true,
@@ -327,11 +333,11 @@ export default {
         milliseconds: 0
       },
       tagRecomputeCounter: 0,
-      visibilityOptions: VisibilityOptions,
+      visibilityOptions: VisibilityOptions
     };
   },
   methods: {
-    ...mapMutations(["addUndo"]),
+    ...mapActions(useEditorStore, ["addUndo"]),
     initAnnotation() {
       let metaName = this.annotation.metadata.name;
 
@@ -378,13 +384,17 @@ export default {
       this.compoundPath = new paper.CompoundPath();
       this.compoundPath.onDoubleClick = () => {
         if (this.activeTool !== "Select") return;
-        $(`#annotationSettings${this.annotation.id}`).modal("show");
+        Modal.getOrCreateInstance(this.$refs.annotationSettings).show();
       };
-      this.keypoints = new Keypoints(this.keypointEdges, this.keypointLabels,
-        this.keypointColors, {
+      this.keypoints = new Keypoints(
+        this.keypointEdges,
+        this.keypointLabels,
+        this.keypointColors,
+        {
           annotationId: this.annotation.id,
-          categoryName: this.$parent.category.name,
-        });
+          categoryName: this.$parent.category.name
+        }
+      );
       this.keypoints.radius = this.scale * 6;
       this.keypoints.lineWidth = this.scale * 2;
 
@@ -435,7 +445,7 @@ export default {
     },
     deleteAnnotation() {
       axios.delete("/api/annotation/" + this.annotation.id).then(() => {
-        this.$socket.emit("annotation", {
+        socket.emit("annotation", {
           action: "delete",
           annotation: this.annotation
         });
@@ -448,7 +458,7 @@ export default {
       this.$parent.category.annotations.splice(this.index, 1);
       if (this.compoundPath != null) this.compoundPath.remove();
       if (this.keypoints != null) {
-        this.keypoints._keypoints.forEach( keypoint => {
+        this.keypoints._keypoints.forEach((keypoint) => {
           this.keypoints.deleteKeypoint(keypoint);
         });
         this.keypoints.remove();
@@ -464,7 +474,7 @@ export default {
     },
     onAnnotationKeypointClick(labelIndex) {
       if (this.isKeypointLabeled(labelIndex)) {
-        this.keypoint.tag = [String(labelIndex+1)];
+        this.keypoint.tag = [String(labelIndex + 1)];
         this.currentKeypoint = this.keypoints._labelled[this.keypoint.tag];
       }
       if (this.isVisible) {
@@ -472,7 +482,7 @@ export default {
       }
     },
     onAnnotationKeypointSettingsClick(labelIndex) {
-      this.keypoint.tag = [String(labelIndex+1)];
+      this.keypoint.tag = [String(labelIndex + 1)];
       let indexLabel = parseInt(String(this.keypoint.tag));
       if (this.keypoints && indexLabel in this.keypoints._labelled) {
         let labelled = this.keypoints._labelled[indexLabel];
@@ -519,9 +529,13 @@ export default {
       this.addUndo(action);
     },
     simplifyPath() {
-      if (this.compoundPath != null && this.compoundPath.isEmpty() && this.keypoints.isEmpty()) {
-          this.deleteAnnotation();
-          return;
+      if (
+        this.compoundPath != null &&
+        this.compoundPath.isEmpty() &&
+        this.keypoints.isEmpty()
+      ) {
+        this.deleteAnnotation();
+        return;
       }
       let simplify = this.simplify;
 
@@ -534,10 +548,10 @@ export default {
       }
 
       let newChildren = [];
-      this.compoundPath.children.forEach(path => {
+      this.compoundPath.children.forEach((path) => {
         let points = [];
 
-        path.segments.forEach(seg => {
+        path.segments.forEach((seg) => {
           points.push({ x: seg.point.x, y: seg.point.y });
         });
         points = simplifyjs(points, simplify, true);
@@ -572,9 +586,9 @@ export default {
         indexLabel: label || -1,
         fillColor: this.keypointColors[label - 1],
         radius: this.scale * 6,
-        onClick: event => {
+        onClick: (event) => {
           if (!["Select", "Keypoints"].includes(this.activeTool)) return;
-          
+
           let keypoint = event.target.keypoint;
           // Remove if already selected
           if (keypoint == this.currentKeypoint) {
@@ -601,19 +615,18 @@ export default {
 
           this.currentKeypoint = keypoint;
         },
-        onDoubleClick: event => {
+        onDoubleClick: (event) => {
           if (!this.$parent.isCurrent) return;
           if (!["Select", "Keypoints"].includes(this.activeTool)) return;
           this.currentKeypoint = event.target.keypoint;
-          let id = `#keypointSettings${this.annotation.id}`;
           let indexLabel = this.currentKeypoint.indexLabel;
 
           this.keypoint.tag = indexLabel == -1 ? [] : [indexLabel.toString()];
           this.keypoint.visibility = this.currentKeypoint.visibility;
 
-          $(id).modal("show");
+          Modal.getOrCreateInstance(this.$refs.keypointSettings).show();
         },
-        onMouseDrag: event => {
+        onMouseDrag: (event) => {
           let keypoint = event.target.keypoint;
           if (!["Select", "Keypoints"].includes(this.activeTool)) return;
 
@@ -623,7 +636,7 @@ export default {
 
       this.keypoints.addKeypoint(keypoint);
       this.isEmpty = this.compoundPath.isEmpty() && this.keypoints.isEmpty();
-      
+
       let unusedLabels = this.notUsedKeypointLabels;
       delete unusedLabels[String(label)];
       let unusedLabelKeys = Object.keys(unusedLabels);
@@ -638,12 +651,13 @@ export default {
         this.keypoint.next.label = nextLabel;
       } else {
         this.keypoint.next.label = -1;
-        this.$emit('keypoints-complete');
+        this.$emit("keypoints-complete");
       }
       this.tagRecomputeCounter++;
     },
     deleteKeypoint(keypoint) {
       this.keypoints.deleteKeypoint(keypoint);
+      this.tagRecomputeCounter++;
     },
     /**
      * Unites current annotation path with anyother path.
@@ -661,7 +675,7 @@ export default {
       newCompound.onDoubleClick = this.compoundPath.onDoubleClick;
       newCompound.onClick = this.compoundPath.onClick;
       this.annotation.isbbox = isBBox;
-      
+
       if (undoable) this.createUndoAction("Unite");
 
       this.compoundPath.remove();
@@ -711,7 +725,7 @@ export default {
         oldCategory,
         newCategoryName
       );
-      $(`#annotationSettings${annotation.id}`).modal("hide");
+      Modal.getOrCreateInstance(this.$refs.annotationSettings).hide();
     },
     export() {
       if (this.compoundPath == null) this.createCompoundPath();
@@ -758,7 +772,7 @@ export default {
         asString: false,
         precision: 1
       });
-      this.$socket.emit("annotation", {
+      socket.emit("annotation", {
         uuid: this.uuid,
         action: "modify",
         annotation: this.annotation
@@ -768,12 +782,13 @@ export default {
       return keypoint && keypoint.keypoints.labels[keypoint.indexLabel - 1];
     },
     isKeypointSelected(tag, index) {
-      return tag == (index + 1);
+      return tag == index + 1;
     },
     isKeypointLabeled(index) {
       return this.keypoints && !!this.keypoints._labelled[index + 1];
     },
     getKeypointVisibility(index) {
+      this.tagRecomputeCounter;
       let visibility = 0;
       if (this.keypoints && this.keypoints._labelled) {
         let labelled = this.keypoints._labelled[index + 1];
@@ -794,20 +809,36 @@ export default {
       if (this.isCurrent && activeIndex == index + 1) return "rgb(30, 86, 36)";
 
       return "#383c4a";
+    },
+    onSocketAnnotation(data) {
+      let annotation = data.annotation;
+
+      if (this.uuid == data.uuid) return;
+      if (annotation.id != this.annotation.id) return;
+
+      if (data.action == "modify") {
+        this.createCompoundPath(
+          annotation.paper_object,
+          annotation.segmentation
+        );
+      }
+
+      if (data.action == "delete") {
+        this.delete();
+      }
     }
   },
   watch: {
     activeTool(tool) {
       if (this.isCurrent) {
         this.session.tools.push(tool);
-      
+
         if (tool === "Keypoints") {
           if (!this.showKeypoints) {
             this.showKeypoints = true;
           }
           var labelIndex = -1;
-          for(let i=0; i < this.keypointLabels.length; ++i) {
-            
+          for (let i = 0; i < this.keypointLabels.length; ++i) {
             if (this.isKeypointLabeled(i)) {
               if (labelIndex < 0) {
                 labelIndex = i;
@@ -819,7 +850,7 @@ export default {
           }
 
           if (labelIndex > -1) {
-            this.keypoint.tag = [String(labelIndex+1)];
+            this.keypoint.tag = [String(labelIndex + 1)];
             this.currentKeypoint = this.keypoints._labelled[this.keypoint.tag];
             this.$emit("keypoint-click", labelIndex);
           }
@@ -882,10 +913,16 @@ export default {
     "keypoint.visibility"(newVal) {
       if (!this.currentKeypoint) return;
       this.currentKeypoint.visibility = newVal;
+      this.tagRecomputeCounter++;
     },
-    keypointEdges(newEdges) {
-      this.keypoints.color = this.darkHSL;
-      newEdges.forEach(e => this.keypoints.addEdge(e));
+    keypointEdges: {
+      deep: true,
+      handler(newEdges) {
+        // Before mount there is nothing drawn; initAnnotation reads the edges.
+        if (!this.keypoints) return;
+        this.keypoints.color = this.darkHSL;
+        newEdges.forEach((e) => this.keypoints.addEdge(e));
+      }
     },
     scale: {
       immediate: true,
@@ -911,11 +948,11 @@ export default {
     },
     keypointListView() {
       let listView = [];
-      for (let i=0; i < this.keypointLabels.length; ++i) {
+      for (let i = 0; i < this.keypointLabels.length; ++i) {
         let visibility = this.getKeypointVisibility(i);
-        let iconColor = 'rgb(40, 42, 49)';
+        let iconColor = "rgb(40, 42, 49)";
         if (visibility == 1) {
-          iconColor = 'lightgray';
+          iconColor = "lightgray";
         } else if (visibility == 2) {
           iconColor = this.keypointColors[i];
         }
@@ -923,7 +960,7 @@ export default {
           label: this.keypointLabels[i],
           visibility,
           iconColor,
-          backgroundColor: this.getKeypointBackgroundColor(i),
+          backgroundColor: this.getKeypointBackgroundColor(i)
         });
       }
       return listView;
@@ -964,36 +1001,22 @@ export default {
       }
 
       return tags;
-    },
-  },
-  sockets: {
-    annotation(data) {
-      let annotation = data.annotation;
-
-      if (this.uuid == data.uuid) return;
-      if (annotation.id != this.annotation.id) return;
-
-      if (data.action == "modify") {
-        this.createCompoundPath(
-          annotation.paper_object,
-          annotation.segmentation
-        );
-      }
-
-      if (data.action == "delete") {
-        this.delete();
-      }
     }
+  },
+  created() {
+    this.unsubscribe = subscribe({ annotation: this.onSocketAnnotation });
+  },
+  unmounted() {
+    this.unsubscribe();
   },
   mounted() {
     this.initAnnotation();
-    $(`#keypointSettings${this.annotation.id}`).on("hidden.bs.modal", () => {
+    this.$refs.keypointSettings.addEventListener("hidden.bs.modal", () => {
       this.currentKeypoint = null;
     });
   }
 };
 </script>
-
 <style scoped>
 .list-group-item {
   height: 22px;

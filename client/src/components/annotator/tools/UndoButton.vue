@@ -1,24 +1,26 @@
 <script>
 import button from "@/mixins/toolBar/button";
 
-import { mapMutations } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "UndoButton",
   mixins: [button],
   data() {
     return {
-      icon: "fa-undo",
+      icon: "fa-rotate-left",
       disabled: true
     };
   },
   methods: {
-    ...mapMutations(["undo"]),
+    ...mapActions(useEditorStore, ["undo"]),
     execute() {
       this.undo();
     }
   },
   computed: {
+    ...mapState(useEditorStore, { undoList: "undos" }),
     name() {
       let length = this.undoList.length;
       if (length == 0) {
@@ -27,15 +29,17 @@ export default {
 
       let last = this.undoList[length - 1];
       return "Undo (Last Action: " + last.name + " " + last.action + ")";
-    },
-    undoList() {
-      return this.$store.state.undo;
     }
   },
   watch: {
-    undoList() {
-      this.disabled = this.undoList.length === 0;
-      this.iconColor = this.disabled ? this.color.disabled : this.color.enabled;
+    undoList: {
+      deep: true,
+      handler() {
+        this.disabled = this.undoList.length === 0;
+        this.iconColor = this.disabled
+          ? this.color.disabled
+          : this.color.enabled;
+      }
     }
   },
   created() {

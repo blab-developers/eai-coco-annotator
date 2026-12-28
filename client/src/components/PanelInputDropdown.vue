@@ -1,10 +1,15 @@
 <template>
   <div class="input-group tool-input-group">
-    <div class="input-group-prepend tool-option-pre">
-      <span class="input-group-text tool-option-font">{{ name }}</span>
-    </div>
-    <select v-model="localValue" class="form-control tool-option-input">
-      <option :key="option.key" v-for="option in options" :value="option.key" :selected="option.selected">{{ option.value }}</option>
+    <span class="input-group-text tool-option-font">{{ name }}</span>
+    <select v-model="localValue" class="form-select tool-option-input">
+      <option
+        :key="option.key"
+        v-for="option in options"
+        :value="option.key"
+        :selected="option.selected"
+      >
+        {{ option.value }}
+      </option>
     </select>
   </div>
 </template>
@@ -12,16 +17,13 @@
 <script>
 export default {
   name: "PanelInputDropdown",
-  model: {
-    prop: "value",
-    event: "update"
-  },
+  emits: ["update:modelValue"],
   props: {
     name: {
       type: String,
       required: true
     },
-    value: {
+    modelValue: {
       type: [Number, Array, Object, String],
       required: true
     },
@@ -32,25 +34,25 @@ export default {
   },
   data() {
     return {
-      localValue: this.value
+      localValue: this.modelValue
     };
   },
   watch: {
     localValue() {
-      this.$emit("update", this.localValue);
+      this.$emit("update:modelValue", this.localValue);
     },
-    value(newValue) {
+    modelValue(newValue) {
       this.localValue = newValue;
     }
   },
   computed: {
     options() {
       let array = [];
-      Object.keys(this.values).forEach(k => {
+      Object.keys(this.values).forEach((k) => {
         array.push({
           key: k,
           value: this.values[k],
-          selected: this.value == k
+          selected: this.modelValue == k
         });
       });
       return array;
@@ -62,10 +64,6 @@ export default {
 <style scoped>
 .tool-input-group {
   padding-top: 3px;
-}
-
-.tool-option-pre {
-  background-color: #383c4a;
 }
 
 .tool-option-font {

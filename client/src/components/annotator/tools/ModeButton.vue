@@ -4,40 +4,37 @@ import button from "@/mixins/toolBar/button";
 export default {
   name: "ModeButton",
   mixins: [button],
-  model: {
-    prop: "mode",
-    event: "update"
-  },
   props: {
-    mode: {
+    modelValue: {
       type: String,
       required: true
     }
   },
+  emits: ["update:modelValue"],
   data() {
     return {
-      name: "Mode: " + this.mode
+      name: "Mode: " + this.modelValue
     };
   },
   watch: {
-    mode() {
-      this.name = "Mode: " + this.mode;
+    modelValue() {
+      this.name = "Mode: " + this.modelValue;
     }
   },
   computed: {
     icon() {
-      if (this.mode == "segment") return "fa-pencil-square-o";
-      if (this.mode == "label") return "fa-tags";
+      if (this.modelValue == "segment") return "fa-pen-to-square";
+      if (this.modelValue == "label") return "fa-tags";
       return "";
     }
   },
   methods: {
     next() {
-      if (this.mode == "segment") return "label";
+      if (this.modelValue == "segment") return "label";
       return "segment";
     },
     execute() {
-      this.$emit("update", this.next());
+      this.$emit("update:modelValue", this.next());
     }
   }
 };

@@ -1,8 +1,8 @@
 <template>
   <button
     class="btn btn-outline-light tool-input-button"
-    :class="{ active: value }"
-    @click="$emit('update', !value)"
+    :class="{ active: modelValue }"
+    @click="$emit('update:modelValue', !modelValue)"
   >
     {{ name }}
   </button>
@@ -11,16 +11,13 @@
 <script>
 export default {
   name: "ToggleButton",
-  model: {
-    prop: "value",
-    event: "update"
-  },
+  emits: ["update:modelValue"],
   props: {
     name: {
       type: String,
       required: true
     },
-    value: {
+    modelValue: {
       type: Boolean,
       required: true
     }

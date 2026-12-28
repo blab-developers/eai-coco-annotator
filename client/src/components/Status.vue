@@ -1,5 +1,8 @@
 <template>
-  <div class="form-inline my-2 my-lg-0" style="margin-right: 10px">
+  <div
+    class="d-flex align-items-center my-2 my-lg-0"
+    style="margin-right: 10px"
+  >
     <div
       class="my-sm-0 btn-sm disabled"
       :class="buttonType"
@@ -7,17 +10,20 @@
     >
       <i
         v-if="allLoaded"
-        class="fa fa-check fa-x status-icon"
-        style="float:left"
+        class="fa-solid fa-check status-icon"
+        style="float: left"
       >
       </i>
-      <i v-else class="fa fa-spinner fa-pulse fa-x fa-fw status-icon"></i>
+      <i v-else class="fa-solid fa-spinner fa-spin-pulse fa-fw status-icon"></i>
       {{ message }}
     </div>
   </div>
 </template>
 
 <script>
+import { mapState } from "pinia";
+import { useEditorStore } from "@/stores/editor";
+
 export default {
   name: "Status",
   data() {
@@ -32,9 +38,7 @@ export default {
       }
       return "btn-outline-danger";
     },
-    process() {
-      return this.$store.state.process;
-    },
+    ...mapState(useEditorStore, { process: "processes" }),
     message() {
       if (this.process.length > 1) {
         return "Multiple tasks running ...";
@@ -58,9 +62,12 @@ export default {
     }
   },
   watch: {
-    process() {
-      if (this.process.length === 1) {
-        this.lastProcess = this.process[0];
+    process: {
+      deep: true,
+      handler() {
+        if (this.process.length === 1) {
+          this.lastProcess = this.process[0];
+        }
       }
     }
   }

@@ -1,32 +1,54 @@
 <template>
   <div @mousemove="mouseMove">
     <div style="padding-top: 55px" />
-    
-    <div
-      class="bg-light"
-      :style="{ 'margin-left': sidebar.width + 'px' }"
-    >
-      <nav class="nav border-bottom shadow-sm" style="background-color: #4b5162">
-        <a class="btn tab" @click="tab = 'images'" :style="{'color': tab == 'images' ? 'white' : 'darkgray'}">
-          <i class="fa fa-picture-o" aria-hidden="true"></i> Images
+
+    <div class="bg-light" :style="{ 'margin-left': sidebar.width + 'px' }">
+      <nav
+        class="nav border-bottom shadow-sm"
+        style="background-color: #4b5162"
+      >
+        <a
+          class="btn tab"
+          @click="tab = 'images'"
+          :style="{ color: tab == 'images' ? 'white' : 'darkgray' }"
+        >
+          <i class="fa-solid fa-image" aria-hidden="true"></i> Images
         </a>
-        <a class="btn tab" @click="tab = 'exports'" :style="{'color': tab == 'exports' ? 'white' : 'darkgray'}">
-          <i class="fa fa-share" aria-hidden="true"></i> Exports
+        <a
+          class="btn tab"
+          @click="tab = 'exports'"
+          :style="{ color: tab == 'exports' ? 'white' : 'darkgray' }"
+        >
+          <i class="fa-solid fa-share" aria-hidden="true"></i> Exports
         </a>
-        <a class="btn tab" @click="tab = 'members'" :style="{'color': tab == 'members' ? 'white' : 'darkgray'}">
-          <i class="fa fa-users" aria-hidden="true"></i> Members
+        <a
+          class="btn tab"
+          @click="tab = 'members'"
+          :style="{ color: tab == 'members' ? 'white' : 'darkgray' }"
+        >
+          <i class="fa-solid fa-users" aria-hidden="true"></i> Members
         </a>
-        <a class="btn tab" @click="tab = 'statistics'" :style="{'color': tab == 'statistics' ? 'white' : 'darkgray'}">
-          <i class="fa fa-bar-chart" aria-hidden="true"></i> Statistics
+        <a
+          class="btn tab"
+          @click="tab = 'statistics'"
+          :style="{ color: tab == 'statistics' ? 'white' : 'darkgray' }"
+        >
+          <i class="fa-solid fa-chart-column" aria-hidden="true"></i> Statistics
         </a>
-        <a class="btn tab" @click="tab = 'settings'" :style="{'color': tab == 'settings' ? 'white' : 'darkgray'}">
-          <i class="fa fa-cog" aria-hidden="true"></i> Settings
+        <a
+          class="btn tab"
+          @click="tab = 'settings'"
+          :style="{ color: tab == 'settings' ? 'white' : 'darkgray' }"
+        >
+          <i class="fa-solid fa-gear" aria-hidden="true"></i> Settings
         </a>
       </nav>
-    
-      <div class="bg-light text-left" style="overflow: auto; height: calc(100vh - 100px); margin: 10px">
+
+      <div
+        class="bg-light text-start"
+        style="overflow: auto; height: calc(100vh - 100px); margin: 10px"
+      >
         <div class="container" v-show="tab == 'images'">
-          
           <ol class="breadcrumb">
             <li class="breadcrumb-item"></li>
             <li class="breadcrumb-item active">
@@ -55,136 +77,220 @@
           <div v-else>
             <Pagination :pages="pages" @pagechange="updatePage" />
             <div class="row">
-              <ImageCard v-for="image in images" :key="image.id" :image="image" />
+              <ImageCard
+                v-for="image in images"
+                :key="image.id"
+                :image="image"
+              />
             </div>
             <Pagination :pages="pages" @pagechange="updatePage" />
           </div>
-
         </div>
         <div class="container" v-show="tab == 'exports'">
-          <div class="card my-3 p-3 shadow-sm mr-2">
-            <h6 class="border-bottom border-gray pb-2"><b>Exports</b></h6>
-            
-            <div class="media text-muted pt-3" v-for="exp in datasetExports">
-              <div class="media-body lh-125 border-bottom border-gray">
-                  {{exp.id}}. Exported {{ exp.ago.length > 0 ? exp.ago : 0 + " seconds" }} ago
-                  <div style="display: inline">
-                    <span
-                      v-for="tag in exp.tags"
-                      class="badge badge-secondary"
-                      style="margin: 1px"
-                    >
-                      {{tag}}
-                    </span>
-                  </div>
-                  <button 
-                    class="btn btn-sm btn-success"
-                    style="float: right; margin: 2px; padding: 2px"
-                    @click="downloadExport(exp.id)"
+          <div class="card my-3 p-3 shadow-sm me-2">
+            <h6 class="border-bottom border-secondary-subtle pb-2">
+              <b>Exports</b>
+            </h6>
+
+            <div
+              class="d-flex text-muted pt-3"
+              v-for="exp in datasetExports"
+              :key="exp.id"
+            >
+              <div
+                class="flex-grow-1 lh-125 border-bottom border-secondary-subtle"
+              >
+                {{ exp.id }}. Exported
+                {{ exp.ago.length > 0 ? exp.ago : 0 + " seconds" }} ago
+                <div style="display: inline">
+                  <span
+                    v-for="tag in exp.tags"
+                    :key="tag"
+                    class="badge text-bg-secondary"
+                    style="margin: 1px"
                   >
-                    Download
-                  </button>
+                    {{ tag }}
+                  </span>
+                </div>
+                <button
+                  class="btn btn-sm btn-success"
+                  style="float: right; margin: 2px; padding: 2px"
+                  @click="downloadExport(exp.id)"
+                >
+                  Download
+                </button>
               </div>
             </div>
           </div>
         </div>
 
         <div class="container" v-show="tab == 'members'">
-
-          <div class="card my-3 p-3 shadow-sm mr-2">
-            <h6 class="border-bottom border-gray pb-2"><b>Invite Members</b></h6>
-            
+          <div class="card my-3 p-3 shadow-sm me-2">
+            <h6 class="border-bottom border-secondary-subtle pb-2">
+              <b>Invite Members</b>
+            </h6>
           </div>
-          
-          <div class="card my-3 p-3 shadow-sm mr-2">
-            <h6 class="border-bottom border-gray pb-2"><b>Existing Members</b></h6>
-            
-            <div class="media text-muted pt-3" v-for="user in users">
-              <img src="https://d1nhio0ox7pgb.cloudfront.net/_img/o_collection_png/green_dark_grey/256x256/plain/user.png" class="mr-2 rounded" style="width: 32px; height: 32px;">
-              <div class="media-body pb-3 mb-0 small lh-125 border-bottom border-gray">
-                <div class="d-flex justify-content-between align-items-center w-100">
-                  <div class="text-gray-dark">
-                    <strong>{{ user.name }}</strong> @{{user.username}}
+
+          <div class="card my-3 p-3 shadow-sm me-2">
+            <h6 class="border-bottom border-secondary-subtle pb-2">
+              <b>Existing Members</b>
+            </h6>
+
+            <div
+              class="d-flex text-muted pt-3"
+              v-for="user in users"
+              :key="user.username"
+            >
+              <img
+                :src="userImage"
+                alt=""
+                class="me-2 rounded"
+                style="width: 32px; height: 32px"
+              />
+              <div
+                class="flex-grow-1 pb-3 mb-0 small lh-125 border-bottom border-secondary-subtle"
+              >
+                <div
+                  class="d-flex justify-content-between align-items-center w-100"
+                >
+                  <div class="text-dark">
+                    <strong>{{ user.name }}</strong> @{{ user.username }}
                   </div>
                   <a href="#">{{ user.group }}</a>
                 </div>
-                <span class="d-block">Last seen: {{ new Date(user.last_seen['$date']).toISOString().slice(0, 19).replace('T', ' ') }} UTC</span>
+                <span class="d-block"
+                  >Last seen:
+                  {{
+                    new Date(user.last_seen["$date"])
+                      .toISOString()
+                      .slice(0, 19)
+                      .replace("T", " ")
+                  }}
+                  UTC</span
+                >
               </div>
             </div>
           </div>
-
         </div>
         <div class="container" v-show="tab == 'statistics'">
-          <div v-if="stats == null">
-            Crunching numbers...
-          </div>
+          <div v-if="stats == null">Crunching numbers...</div>
 
           <div v-else>
             <div class="row">
-              
-              <div v-if="stats.total" class="card my-3 p-3 shadow-sm col-3 mr-2">
-                <h6 class="border-bottom border-gray pb-2"><b>Total</b></h6>
-                <div class="row" v-for="stat in Object.keys(stats.total)">
-                  <strong class="col-8">{{stat}}:</strong>
-                  <span class="col-4">{{stats.total[stat].toFixed(0)}}</span>
-                </div>
-              </div>
-
-              <div v-if="stats.average" class="card my-3 p-3 shadow-sm col-4 mr-2">
-                <h6 class="border-bottom border-gray pb-2"><b>Average</b></h6>
-                <div class="row" v-for="stat in Object.keys(stats.average)">
-                  <strong class="col-8">{{stat}}:</strong>
-                  <span class="col-4">{{stats.average[stat].toFixed(0)}}</span>
-                </div>
-              </div>
-
-              <div v-if="stats.categories" class="card my-3 p-3 shadow-sm col-4 mr-2">
-                <h6 class="border-bottom border-gray pb-2"><b>Annotations Per Category</b></h6>
-                <div class="row" v-for="stat in Object.keys(stats.categories)">
-                  <strong class="col-8">{{stat}}:</strong>
-                  <span class="col-4">{{stats.categories[stat].toFixed(0)}}</span>
-                </div>
-              </div>
-
-              <div v-if="stats.images_per_category" class="card my-3 p-3 shadow-sm col-4 mr-2">
-                <h6 class="border-bottom border-gray pb-2"><b>Annotated Images Per Category</b></h6>
-                <div class="row" v-for="stat in Object.keys(stats.images_per_category)">
-                  <strong class="col-8">{{stat}}:</strong>
-                  <span class="col-4">{{stats.images_per_category[stat].toFixed(0)}}</span>
-                </div>
-              </div>
-
-              <div v-if="stats.users" class="card my-3 p-3 shadow-sm col-6 mr-2">
-                <h6 class="border-bottom border-gray pb-2"><b>Annotations per User</b></h6>
-                <h6 class="row border-bottom border-gray pb-2">
-                    <span class="col-4">Username</span>
-                    <span class="col-4">Annotations</span>
-                    <span class="col-4">Images</span>
+              <div
+                v-if="stats.total"
+                class="card my-3 p-3 shadow-sm col-3 me-2"
+              >
+                <h6 class="border-bottom border-secondary-subtle pb-2">
+                  <b>Total</b>
                 </h6>
-                <div class="row" v-for="stat in Object.keys(stats.users)">
-                  <strong class="col-4">{{stat}}:</strong>
-                  <span class="col-4">{{stats.users[stat]["annotations"].toFixed(0)}}</span>
-                  <span class="col-4">{{stats.users[stat]["images"].toFixed(0)}}</span>
+                <div
+                  class="row"
+                  v-for="stat in Object.keys(stats.total)"
+                  :key="stat"
+                >
+                  <strong class="col-8">{{ stat }}:</strong>
+                  <span class="col-4">{{ stats.total[stat].toFixed(0) }}</span>
                 </div>
               </div>
 
+              <div
+                v-if="stats.average"
+                class="card my-3 p-3 shadow-sm col-4 me-2"
+              >
+                <h6 class="border-bottom border-secondary-subtle pb-2">
+                  <b>Average</b>
+                </h6>
+                <div
+                  class="row"
+                  v-for="stat in Object.keys(stats.average)"
+                  :key="stat"
+                >
+                  <strong class="col-8">{{ stat }}:</strong>
+                  <span class="col-4">{{
+                    stats.average[stat].toFixed(0)
+                  }}</span>
+                </div>
+              </div>
+
+              <div
+                v-if="stats.categories"
+                class="card my-3 p-3 shadow-sm col-4 me-2"
+              >
+                <h6 class="border-bottom border-secondary-subtle pb-2">
+                  <b>Annotations Per Category</b>
+                </h6>
+                <div
+                  class="row"
+                  v-for="stat in Object.keys(stats.categories)"
+                  :key="stat"
+                >
+                  <strong class="col-8">{{ stat }}:</strong>
+                  <span class="col-4">{{
+                    stats.categories[stat].toFixed(0)
+                  }}</span>
+                </div>
+              </div>
+
+              <div
+                v-if="stats.images_per_category"
+                class="card my-3 p-3 shadow-sm col-4 me-2"
+              >
+                <h6 class="border-bottom border-secondary-subtle pb-2">
+                  <b>Annotated Images Per Category</b>
+                </h6>
+                <div
+                  class="row"
+                  v-for="stat in Object.keys(stats.images_per_category)"
+                  :key="stat"
+                >
+                  <strong class="col-8">{{ stat }}:</strong>
+                  <span class="col-4">{{
+                    stats.images_per_category[stat].toFixed(0)
+                  }}</span>
+                </div>
+              </div>
+
+              <div
+                v-if="stats.users"
+                class="card my-3 p-3 shadow-sm col-6 me-2"
+              >
+                <h6 class="border-bottom border-secondary-subtle pb-2">
+                  <b>Annotations per User</b>
+                </h6>
+                <h6 class="row border-bottom border-secondary-subtle pb-2">
+                  <span class="col-4">Username</span>
+                  <span class="col-4">Annotations</span>
+                  <span class="col-4">Images</span>
+                </h6>
+                <div
+                  class="row"
+                  v-for="stat in Object.keys(stats.users)"
+                  :key="stat"
+                >
+                  <strong class="col-4">{{ stat }}:</strong>
+                  <span class="col-4">{{
+                    stats.users[stat]["annotations"].toFixed(0)
+                  }}</span>
+                  <span class="col-4">{{
+                    stats.users[stat]["images"].toFixed(0)
+                  }}</span>
+                </div>
+              </div>
             </div>
-            
           </div>
         </div>
         <div class="container" v-show="tab == 'settings'">
-          <div class="card my-3 p-3 shadow-sm mr-2">
-            <h6 class="border-bottom border-gray pb-2"><b>Metadata</b></h6>
-            
-            <button 
-              class="btn btn-sm btn-block btn-danger"
-              @click="resetMetadata"
-            >
+          <div class="card my-3 p-3 shadow-sm me-2">
+            <h6 class="border-bottom border-secondary-subtle pb-2">
+              <b>Metadata</b>
+            </h6>
+
+            <button class="btn btn-sm w-100 btn-danger" @click="resetMetadata">
               Rest All Metadata
             </button>
           </div>
         </div>
-
       </div>
     </div>
 
@@ -200,33 +306,16 @@
         Total of <strong style="color: white">{{ imageCount }}</strong> images
         displayed on <strong style="color: white">{{ pages }}</strong> pages.
       </p>
-      <div class="row justify-content-md-center sidebar-section-buttons">
+      <div class="d-grid gap-2 sidebar-section-buttons">
         <button
           type="button"
-          class="btn btn-success btn-block"
-          data-toggle="modal"
-          data-target="#generateDataset"
-        >
-          <div v-if="generate.id != null" class="progress">
-            <div
-              class="progress-bar bg-success"
-              :style="{ 'width': `${generate.progress}%` }"
-            >
-              Generating
-            </div>
-          </div>
-          <div v-else>Generate</div>
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-secondary btn-block"
+          class="btn btn-secondary w-100"
           @click="createScanTask"
         >
           <div v-if="scan.id != null" class="progress">
             <div
               class="progress-bar bg-secondary"
-              :style="{ 'width': `${scan.progress}%` }"
+              :style="{ width: `${scan.progress}%` }"
             >
               Scanning
             </div>
@@ -236,13 +325,13 @@
 
         <button
           type="button"
-          class="btn btn-primary btn-block"
+          class="btn btn-primary w-100"
           @click="importModal"
         >
           <div v-if="importing.id != null" class="progress">
             <div
               class="progress-bar bg-primary"
-              :style="{ 'width': `${importing.progress}%` }"
+              :style="{ width: `${importing.progress}%` }"
             >
               Importing
             </div>
@@ -250,15 +339,11 @@
           <div v-else>Import COCO</div>
         </button>
 
-        <button
-          type="button"
-          class="btn btn-dark btn-block"
-          @click="exportModal"
-        >
+        <button type="button" class="btn btn-dark w-100" @click="exportModal">
           <div v-if="exporting.id != null" class="progress">
             <div
               class="progress-bar bg-dark"
-              :style="{ 'width': `${exporting.progress}%` }"
+              :style="{ width: `${exporting.progress}%` }"
             >
               Exporting
             </div>
@@ -266,14 +351,14 @@
           <div v-else>Export COCO</div>
         </button>
       </div>
-      <hr>
+      <hr />
       <h6 class="sidebar-title text-center">Subdirectories</h6>
       <div class="sidebar-section" style="max-height: 30%; color: lightgray">
         <div v-if="subdirectories.length > 0">
           <button
             v-for="(subdirectory, subId) in subdirectories"
             :key="subId"
-            class="btn badge badge-pill badge-primary category-badge"
+            class="btn badge rounded-pill text-bg-primary category-badge"
             style="margin: 2px"
             @click="folders.push(subdirectory)"
           >
@@ -284,104 +369,59 @@
           No subdirectory found.
         </p>
       </div>
-      <hr>
+      <hr />
       <h6 class="sidebar-title text-center">Filtering Options</h6>
-      <div
-        class="sidebar-section"
-        style="max-height: 30%; color: lightgray"
-      >
-        <PanelString name="Contains" v-model="query.file_name__icontains" @submit="updatePage" />
+      <div class="sidebar-section" style="max-height: 30%; color: lightgray">
+        <PanelString
+          name="Contains"
+          v-model="query.file_name__icontains"
+          @submit="updatePage"
+        />
         <PanelToggle name="Show Annotated" v-model="panel.showAnnotated" />
-        <PanelToggle name="Show Not Annotated" v-model="panel.showNotAnnotated" />
+        <PanelToggle
+          name="Show Not Annotated"
+          v-model="panel.showNotAnnotated"
+        />
         <PanelDropdown name="Order" v-model="order" :values="orderTypes" />
       </div>
-        <div
-          class="sidebar-section"
-          style="max-height: 30%; color: lightgray"
-        >
-          <div class="form-group">
-            <label>Show Annotated Categories </label>
-            <TagsInput
-              v-model="selected.categories"
-              element-id="selectedCategories"
-              title="Only shows images annotated with the selected categories for 'Show Annotated' button. Leave empty to show all annotated images."
-              :existing-tags="categoryTags"
-              :typeahead="true"
-              :typeahead-activation-threshold="0"
-            ></TagsInput>
-          </div>
-      </div>
-    </div>
-
-    <div class="modal fade" tabindex="-1" role="dialog" id="generateDataset">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title">Generate a Dataset</h5>
-            <button
-              type="button"
-              class="close"
-              data-dismiss="modal"
-              aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            <form>
-              <div class="form-group">
-                <label>Keyword</label>
-                <input class="form-control" v-model="keyword" />
-              </div>
-              <div class="form-group">
-                <label>Limit</label>
-                <input
-                  class="form-control"
-                  type="number"
-                  v-model="generateLimit"
-                />
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-primary"
-              @click="generateDataset"
-            >
-              Generate
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary"
-              data-dismiss="modal"
-            >
-              Close
-            </button>
-          </div>
+      <div class="sidebar-section" style="max-height: 30%; color: lightgray">
+        <div class="mb-3">
+          <label class="form-label">Show Annotated Categories </label>
+          <TagsInput
+            v-model="selected.categories"
+            element-id="selectedCategories"
+            title="Only shows images annotated with the selected categories for 'Show Annotated' button. Leave empty to show all annotated images."
+            :existing-tags="categoryTags"
+            :typeahead="true"
+            :typeahead-activation-threshold="0"
+          ></TagsInput>
         </div>
       </div>
     </div>
 
-    <div class="modal fade" tabindex="-1" role="dialog" id="cocoUpload">
+    <div
+      class="modal fade"
+      tabindex="-1"
+      role="dialog"
+      id="cocoUpload"
+      ref="cocoUpload"
+    >
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
             <h5 class="modal-title">Upload COCO Annotaitons</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
+              <div class="mb-3">
                 <label for="coco">COCO Annotation file (.json)</label>
-                <input type="file" class="form-control-file" id="coco" />
+                <input type="file" class="form-control" id="coco" />
               </div>
             </form>
           </div>
@@ -390,14 +430,14 @@
               type="button"
               class="btn btn-primary"
               @click="importCOCO"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Upload
             </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -406,24 +446,28 @@
       </div>
     </div>
 
-    <div class="modal fade" tabindex="-1" role="dialog" id="exportDataset">
+    <div
+      class="modal fade"
+      tabindex="-1"
+      role="dialog"
+      id="exportDataset"
+      ref="exportDataset"
+    >
       <div class="modal-dialog" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Export {{dataset.name}}</h5>
+            <h5 class="modal-title">Export {{ dataset.name }}</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Categories (Empty export all)</label>
+              <div class="mb-3">
+                <label class="form-label">Categories (Empty export all)</label>
                 <TagsInput
                   v-model="exporting.categories"
                   element-id="exportCategories"
@@ -433,24 +477,25 @@
                 ></TagsInput>
               </div>
               <div>
-                <input type="checkbox" class="form-check-input"
-                  v-model="exporting.with_empty_images">
-                <label class="form-check-label">export with not annotated images</label>
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  v-model="exporting.with_empty_images"
+                />
+                <label class="form-check-label"
+                  >export with not annotated images</label
+                >
               </div>
             </form>
           </div>
           <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-primary"
-              @click="exportCOCO"
-            >
+            <button type="button" class="btn btn-primary" @click="exportCOCO">
               Export
             </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -465,17 +510,18 @@
 import toastrs from "@/mixins/toastrs";
 import Dataset from "@/models/datasets";
 import Export from "@/models/exports";
-import ImageCard from "@/components/cards/ImageCard";
-import Pagination from "@/components/Pagination";
-import PanelString from "@/components/PanelInputString";
-import PanelToggle from "@/components/PanelToggle";
-import PanelDropdown from "@/components/PanelInputDropdown"
-import JQuery from "jquery";
-import TagsInput from "@/components/TagsInput";
+import ImageCard from "@/components/cards/ImageCard.vue";
+import Pagination from "@/components/Pagination.vue";
+import PanelString from "@/components/PanelInputString.vue";
+import PanelToggle from "@/components/PanelToggle.vue";
+import PanelDropdown from "@/components/PanelInputDropdown.vue";
+import { Modal } from "bootstrap";
+import { subscribe } from "@/socket";
+import userImage from "@/assets/user.png";
+import TagsInput from "@/components/TagsInput.vue";
 
-import { mapMutations } from "vuex";
-
-let $ = JQuery;
+import { mapActions } from "pinia";
+import { useEditorStore } from "@/stores/editor";
 
 export default {
   name: "Dataset",
@@ -497,7 +543,6 @@ export default {
   data() {
     return {
       pages: 1,
-      generateLimit: 100,
       limit: 52,
       imageCount: 0,
       categories: [],
@@ -511,7 +556,6 @@ export default {
       status: {
         data: { state: true, message: "Loading data" }
       },
-      keyword: "",
       mouseDown: false,
       sidebar: {
         drag: false,
@@ -519,10 +563,6 @@ export default {
         canResize: false
       },
       scan: {
-        progress: 0,
-        id: null
-      },
-      generate: {
         progress: 0,
         id: null
       },
@@ -555,19 +595,12 @@ export default {
         showAnnotated: true,
         showNotAnnotated: true
       },
-      stats: null
+      stats: null,
+      userImage
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
-    generateDataset() {
-      if (this.keyword.length === 0) return;
-
-      Dataset.generate(this.dataset.id, {
-        keywords: [this.keyword],
-        limit: this.generateLimit
-      });
-    },
+    ...mapActions(useEditorStore, ["addProcess", "removeProcess"]),
     updatePage(page) {
       let process = "Loading images from dataset";
       this.addProcess(process);
@@ -581,7 +614,7 @@ export default {
         category_ids__in: encodeURI(this.selected.categories),
         order: this.order
       })
-        .then(response => {
+        .then((response) => {
           let data = response.data;
 
           this.images = data.images;
@@ -593,17 +626,16 @@ export default {
 
           this.subdirectories = data.subdirectories;
           // this.scan.id = data.scanId;
-          // this.generate.id = data.generateId;
           // this.importing.id = data.importId;
           // this.exporting.id = data.exportId;
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError("Loading Dataset", error.response.data.message);
         })
         .finally(() => this.removeProcess(process));
     },
     getUsers() {
-      Dataset.getUsers(this.dataset.id).then(response => {
+      Dataset.getUsers(this.dataset.id).then((response) => {
         this.users = response.data;
       });
     },
@@ -611,21 +643,23 @@ export default {
       Export.download(id, this.dataset.name);
     },
     getExports() {
-      Dataset.getExports(this.dataset.id).then(response => {
+      Dataset.getExports(this.dataset.id).then((response) => {
         this.datasetExports = response.data;
       });
     },
     resetMetadata() {
-      let r = confirm("You can not undo reseting of all metadata in"
-        + "this dataset. This includes metadata of images"
-        + "and annotations.");
-      
+      let r = confirm(
+        "You can not undo reseting of all metadata in" +
+          "this dataset. This includes metadata of images" +
+          "and annotations."
+      );
+
       if (r) {
         Dataset.resetMetadata(this.dataset.id);
       }
     },
     getStats() {
-      Dataset.getStats(this.dataset.id).then(response => {
+      Dataset.getStats(this.dataset.id).then((response) => {
         this.stats = response.data;
       });
     },
@@ -636,36 +670,38 @@ export default {
       }
 
       Dataset.scan(this.dataset.id)
-        .then(response => {
+        .then((response) => {
           let id = response.data.id;
           this.scan.id = id;
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError(
             "Scanning Dataset",
             error.response.data.message
           );
-        })
-        .finally(() => this.removeProcess(process));
+        });
     },
     exportModal() {
       if (this.exporting.id != null) {
         this.$router.push({ path: "/tasks", query: { id: this.exporting.id } });
         return;
       }
-      $("#exportDataset").modal("show");
+      Modal.getOrCreateInstance(this.$refs.exportDataset).show();
     },
     exportCOCO() {
-      $("#exportDataset").modal("hide");
-      Dataset.exportingCOCO(this.dataset.id, this.exporting.categories, this.exporting.with_empty_images)
-        .then(response => {
+      Modal.getOrCreateInstance(this.$refs.exportDataset).hide();
+      Dataset.exportingCOCO(
+        this.dataset.id,
+        this.exporting.categories,
+        this.exporting.with_empty_images
+      )
+        .then((response) => {
           let id = response.data.id;
           this.exporting.id = id;
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError("Exporting COCO", error.response.data.message);
-        })
-        .finally(() => this.removeProcess(process));
+        });
     },
     removeFolder(folder) {
       let index = this.folders.indexOf(folder);
@@ -677,19 +713,18 @@ export default {
         return;
       }
 
-      $("#cocoUpload").modal("show");
+      Modal.getOrCreateInstance(this.$refs.cocoUpload).show();
     },
     importCOCO() {
       let uploaded = document.getElementById("coco");
       Dataset.uploadCoco(this.dataset.id, uploaded.files[0])
-        .then(response => {
+        .then((response) => {
           let id = response.data.id;
           this.importing.id = id;
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError("Importing COCO", error.response.data.message);
-        })
-        .finally(() => this.removeProcess(process));
+        });
     },
     mouseMove(event) {
       let element = this.$refs.sidebar;
@@ -704,7 +739,7 @@ export default {
         event.preventDefault();
         let max = window.innerWidth * 0.5;
         this.sidebar.width = Math.min(Math.max(event.x, 150), max);
-        localStorage.setItem("dataset/sideWidth", this.sidebar.width)
+        localStorage.setItem("dataset/sideWidth", this.sidebar.width);
       }
     },
     startDrag() {
@@ -714,6 +749,32 @@ export default {
     stopDrag() {
       this.mouseDown = false;
       this.sidebar.canResize = false;
+    },
+    onTaskProgress(data) {
+      if (data.id === this.scan.id) {
+        this.scan.progress = data.progress;
+      }
+
+      if (data.id === this.importing.id) {
+        this.importing.progress = data.progress;
+      }
+
+      if (data.id === this.exporting.id) {
+        this.exporting.progress = data.progress;
+      }
+    },
+    onAnnotating(data) {
+      let image = this.images.find((i) => i.id == data.image_id);
+      if (image == null) return;
+
+      if (data.active) {
+        let found = image.annotating.indexOf(data.username);
+        if (found < 0) {
+          image.annotating.push(data.username);
+        }
+      } else {
+        image.annotating.splice(image.annotating.indexOf(data.username), 1);
+      }
     }
   },
   computed: {
@@ -728,40 +789,8 @@ export default {
     },
     categoryTags() {
       let tags = {};
-      this.categories.forEach(c => tags[c.id] = c.name);
+      this.categories.forEach((c) => (tags[c.id] = c.name));
       return tags;
-    }
-  },
-  sockets: {
-    taskProgress(data) {
-      if (data.id === this.scan.id) {
-        this.scan.progress = data.progress;
-      }
-
-      if (data.id === this.generate.id) {
-        this.generate.progress = data.progress;
-      }
-
-      if (data.id === this.importing.id) {
-        this.importing.progress = data.progress;
-      }
-
-      if (data.id === this.exporting.id) {
-        this.exporting.progress = data.progress;
-      }
-    },
-    annotating(data) {
-      let image = this.images.find(i => i.id == data.image_id);
-      if (image == null) return;
-
-      if (data.active) {
-        let found = image.annotating.indexOf(data.username);
-        if (found < 0) {
-          image.annotating.push(data.username);
-        }
-      } else {
-        image.annotating.splice(image.annotating.indexOf(data.username), 1);
-      }
     }
   },
   watch: {
@@ -778,11 +807,17 @@ export default {
     queryAnnotated() {
       this.updatePage();
     },
-    "selected.categories"(val) {
-      this.updatePage();
+    "selected.categories": {
+      deep: true,
+      handler() {
+        this.updatePage();
+      }
     },
-    folders() {
-      this.updatePage();
+    folders: {
+      deep: true,
+      handler() {
+        this.updatePage();
+      }
     },
     "sidebar.drag"(canDrag) {
       let el = this.$refs.sidebar;
@@ -826,10 +861,15 @@ export default {
     this.updatePage();
   },
   created() {
+    this.unsubscribe = subscribe({
+      taskProgress: this.onTaskProgress,
+      annotating: this.onAnnotating
+    });
+
     let tab = localStorage.getItem("dataset/tab");
     let order = localStorage.getItem("dataset/order");
     let sideWidth = localStorage.getItem("dataset/sideWidth");
-    
+
     if (sideWidth !== null) this.sidebar.width = parseInt(sideWidth);
     if (tab !== null) this.tab = tab;
     if (order !== null) this.order = order;
@@ -841,7 +881,8 @@ export default {
     window.addEventListener("mouseup", this.stopDrag);
     window.addEventListener("mousedown", this.startDrag);
   },
-  destroyed() {
+  unmounted() {
+    this.unsubscribe();
     window.removeEventListener("mouseup", this.stopDrag);
     window.removeEventListener("mousedown", this.startDrag);
   }

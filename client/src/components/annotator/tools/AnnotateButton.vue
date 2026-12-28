@@ -14,7 +14,7 @@ export default {
   },
   data() {
     return {
-      icon: "fa-cloud-download",
+      icon: "fa-cloud-arrow-down",
       cursor: "copy",
       iconColor: "white",
       disabled: true,
@@ -28,7 +28,7 @@ export default {
       let canvas = this.$parent.image.raster.canvas;
 
       let data = new FormData();
-      canvas.toBlob(blob => {
+      canvas.toBlob((blob) => {
         data.append("image", blob);
         this.loading = true;
 
@@ -38,7 +38,7 @@ export default {
               "Content-Type": "multipart/form-data"
             }
           })
-          .then(response => {
+          .then((response) => {
             let coco = response.data.coco || {};
 
             let images = coco.images || [];
@@ -55,11 +55,11 @@ export default {
             }
             // Index categoires
             let indexedCategories = {};
-            categories.forEach(category => {
+            categories.forEach((category) => {
               indexedCategories[category.id] = category;
             });
 
-            annotations.forEach(annotation => {
+            annotations.forEach((annotation) => {
               let keypoints = annotation.keypoints || [];
               let segmentation = annotation.segmentation || [];
               let category = indexedCategories[annotation.category_id];
@@ -69,7 +69,7 @@ export default {
                 category.name,
                 segmentation,
                 keypoints,
-                isbbox=isbbox
+                isbbox
               );
             });
           })
@@ -92,7 +92,7 @@ export default {
   },
   watch: {
     loading() {
-      this.icon = this.loading ? "fa-spinner fa-spin" : "fa-cloud-download";
+      this.icon = this.loading ? "fa-spinner fa-spin" : "fa-cloud-arrow-down";
     },
     validUrl() {
       this.disabled = !this.validUrl;

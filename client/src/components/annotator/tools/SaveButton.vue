@@ -7,7 +7,7 @@ export default {
   data() {
     return {
       name: "Save",
-      icon: "fa-save"
+      icon: "fa-floppy-disk"
     };
   },
   methods: {

@@ -11,21 +11,21 @@ WORKDIR /workspace/
 COPY ./backend/requirements.txt /workspace/
 RUN pip install --no-cache-dir -r requirements.txt
 
-FROM node:10 AS build-stage
+FROM node:26-slim AS build-stage
 
-WORKDIR /workspace/
-COPY ./client /workspace/client
+# Node 26 ships without Corepack, so fetch the Yarn release that client/package.json names, checked by digest.
+ADD --checksum=sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163 \
+    https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js /usr/local/lib/yarn.cjs
 
-RUN npm install -g @vue/cli@3.3.0
-RUN npm install -g @vue/cli-service@3.3.0
+WORKDIR /workspace/client/
+COPY ./client/package.json ./client/yarn.lock ./client/.yarnrc.yml ./
+RUN node /usr/local/lib/yarn.cjs install --immutable
 
-COPY ./client/package* /workspace/
-
-RUN npm install
-ENV NODE_PATH=/workspace/node_modules
-
-WORKDIR /workspace/client
-RUN npm run build
+# Named paths only, so a node_modules or dist in the working tree never enters the image.
+COPY ./client/index.html ./client/vite.config.js ./
+COPY ./client/public ./public
+COPY ./client/src ./src
+RUN node /usr/local/lib/yarn.cjs build
 
 FROM python-env
 

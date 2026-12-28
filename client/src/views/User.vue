@@ -13,8 +13,8 @@
           <h4>Change Password</h4>
           <br />
           <form>
-            <div class="form-group">
-              <label>Current Password</label>
+            <div class="mb-3">
+              <label class="form-label">Current Password</label>
               <input
                 v-model="changePassword.password"
                 type="password"
@@ -22,8 +22,8 @@
                 required
               />
             </div>
-            <div class="form-group">
-              <label>New Password</label>
+            <div class="mb-3">
+              <label class="form-label">New Password</label>
               <input
                 v-model="changePassword.new_password"
                 :class="inputPasswordClasses(changePassword.new_password)"
@@ -35,8 +35,8 @@
                 Minimum length of 5 characters.
               </div>
             </div>
-            <div class="form-group">
-              <label>Confirm Password</label>
+            <div class="mb-3">
+              <label class="form-label">Confirm Password</label>
               <input
                 v-model="changePassword.confirm_password"
                 :class="{
@@ -51,7 +51,7 @@
             </div>
             <button
               type="submit"
-              class="btn btn-primary btn-block"
+              class="btn btn-primary w-100"
               @click.prevent="changeUserPassword"
             >
               Submit
@@ -66,10 +66,11 @@
 <script>
 import axios from "axios";
 import toastrs from "@/mixins/toastrs";
-import { mapMutations } from "vuex";
+import { mapState } from "pinia";
+import { useUserStore } from "@/stores/user";
 
 export default {
-  name: "AdminPanel",
+  name: "UserSettings",
   mixins: [toastrs],
   data() {
     return {
@@ -81,7 +82,6 @@ export default {
     };
   },
   methods: {
-    ...mapMutations(["addProcess", "removeProcess"]),
     changeUserPassword() {
       if (!this.validPassword(this.changePassword.new_password)) return;
       if (this.changePassword.password.length === 0) return;
@@ -94,7 +94,7 @@ export default {
             "Password has been changed"
           );
         })
-        .catch(error => {
+        .catch((error) => {
           this.axiosReqestError(
             "Changing Password",
             error.response.data.message
@@ -114,20 +114,14 @@ export default {
     }
   },
   computed: {
-    user() {
-      return this.$store.state.user.user;
-    },
+    ...mapState(useUserStore, ["user"]),
     displayName() {
       if (this.user == null) return "";
       if (this.user.name.length == 0) return this.user.username;
 
       return this.user.name;
     }
-  },
-  watch: {
-    limit: "updatePage"
-  },
-  created() {}
+  }
 };
 </script>
 
@@ -136,7 +130,7 @@ export default {
   border: none !important;
 }
 
-.fa {
+.fa-solid {
   margin: 0;
   padding: 2px;
 }

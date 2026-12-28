@@ -15,14 +15,13 @@
 </template>
 
 <script>
-import PanelButton from "@/components/PanelButton";
-import PanelToggle from "@/components/PanelToggle";
-import PanelInputString from "@/components/PanelInputString";
-import PanelInputNumber from "@/components/PanelInputNumber";
+import PanelButton from "@/components/PanelButton.vue";
+import PanelToggle from "@/components/PanelToggle.vue";
+import PanelInputString from "@/components/PanelInputString.vue";
 
 export default {
   name: "BBoxPanel",
-  components: { PanelButton, PanelToggle, PanelInputString, PanelInputNumber },
+  components: { PanelButton, PanelToggle, PanelInputString },
   props: {
     bbox: {
       type: Object,

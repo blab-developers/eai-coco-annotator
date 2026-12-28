@@ -6,7 +6,7 @@
       style="overflow: auto; height: calc(100vh - 55px)"
     >
       <div class="row">
-        <div class="col-sm text-left">
+        <div class="col-sm text-start">
           <!-- Change this section to whatever you would like -->
           <h1>COCO Annotator</h1>
           <hr />
@@ -14,11 +14,10 @@
             <h3>You have successfully installed COCO Annotator!</h3>
             <p>Use the registeration form to create an admin account</p>
             <p>
-              If you have any questions please checkout the
-              <a href="https://github.com/jsbroks/coco-annotator/wiki">wiki</a>
-              before posting
-              <a href="https://github.com/jsbroks/coco-annotator/issues"
-                >issues</a
+              If you have any questions please open an
+              <a
+                href="https://github.com/blab-developers/eai-coco-annotator/issues"
+                >issue</a
               >.
             </p>
           </div>
@@ -31,7 +30,9 @@
               Login to create a datasets.
               <br /><br />
               Find out more
-              <a href="https://github.com/jsbroks/coco-annotator">Github</a>
+              <a href="https://github.com/blab-developers/eai-coco-annotator"
+                >Github</a
+              >
             </p>
           </div>
           <!-- End of section -->
@@ -43,7 +44,7 @@
                 class="nav-link"
                 :class="{ active: tab === 'login' }"
                 id="home-tab"
-                data-toggle="tab"
+                data-bs-toggle="tab"
                 href="#login"
                 role="tab"
                 aria-controls="home"
@@ -58,7 +59,7 @@
                 class="nav-link"
                 :class="{ active: tab === 'register' }"
                 id="contact-tab"
-                data-toggle="tab"
+                data-bs-toggle="tab"
                 href="#register"
                 role="tab"
                 aria-controls="contact"
@@ -71,7 +72,7 @@
             </li>
           </ul>
           <div
-            class="tab-content panel border-bottom border-right border-left text-left"
+            class="tab-content panel border-bottom border-right border-left text-start"
           >
             <div
               class="tab-pane fade show active"
@@ -80,8 +81,8 @@
               aria-labelledby="login-tab"
             >
               <form class="vld-parent" ref="loginForm">
-                <div class="form-group">
-                  <label>Username</label>
+                <div class="mb-3">
+                  <label class="form-label">Username</label>
                   <input
                     v-model="loginForm.username"
                     type="text"
@@ -90,8 +91,8 @@
                   />
                   <div class="invalid-feedback">Invalid username format</div>
                 </div>
-                <div class="form-group">
-                  <label>Password</label>
+                <div class="mb-3">
+                  <label class="form-label">Password</label>
                   <input
                     v-model="loginForm.password"
                     type="password"
@@ -100,7 +101,7 @@
                 </div>
                 <button
                   type="submit"
-                  class="btn btn-primary btn-block"
+                  class="btn btn-primary w-100"
                   :class="{ disabled: !loginValid }"
                   @click.prevent="loginUser"
                 >
@@ -118,7 +119,7 @@
                 You are not allowed to register new accounts
               </div>
               <form v-else class="vld-parent" ref="registerForm">
-                <div class="form-group" novalidate="">
+                <div class="mb-3" novalidate="">
                   <label
                     >Full Name <span class="text-mute">(Optional)</span></label
                   >
@@ -129,8 +130,8 @@
                   />
                 </div>
 
-                <div class="form-group">
-                  <label>Username</label>
+                <div class="mb-3">
+                  <label class="form-label">Username</label>
                   <input
                     v-model="registerForm.username"
                     :class="inputUsernameClasses(registerForm.username)"
@@ -141,8 +142,8 @@
                   <div class="invalid-feedback">Invalid username format</div>
                 </div>
 
-                <div class="form-group">
-                  <label>Password</label>
+                <div class="mb-3">
+                  <label class="form-label">Password</label>
                   <input
                     v-model="registerForm.password"
                     :class="inputPasswordClasses(registerForm.password)"
@@ -155,8 +156,8 @@
                   </div>
                 </div>
 
-                <div class="form-group">
-                  <label>Confirm Password</label>
+                <div class="mb-3">
+                  <label class="form-label">Confirm Password</label>
                   <input
                     v-model="registerForm.confirmPassword"
                     :class="{
@@ -170,7 +171,7 @@
                 </div>
                 <button
                   type="submit"
-                  class="btn btn-primary btn-block"
+                  class="btn btn-primary w-100"
                   :class="{ disabled: !registerValid }"
                   @click.prevent="registerUser"
                 >
@@ -187,7 +188,9 @@
 
 <script>
 import toastrs from "@/mixins/toastrs";
-import { mapActions, mapMutations } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { useInfoStore } from "@/stores/info";
+import { useUserStore } from "@/stores/user";
 export default {
   name: "Authentication",
   mixins: [toastrs],
@@ -217,8 +220,8 @@ export default {
     };
   },
   methods: {
-    ...mapActions("user", ["register", "login"]),
-    ...mapMutations("info", ["increamentUserCount"]),
+    ...mapActions(useUserStore, ["register", "login"]),
+    ...mapActions(useInfoStore, ["increamentUserCount"]),
     /**
      * Reigsters a user with provided infomation from login form
      */
@@ -237,7 +240,7 @@ export default {
           this.increamentUserCount();
           this.$router.push(this.redirect);
         },
-        errorCallback: error =>
+        errorCallback: (error) =>
           this.axiosReqestError(
             "User Registration",
             error.response.data.message
@@ -263,7 +266,7 @@ export default {
           loader.hide();
           this.$router.push(this.redirect);
         },
-        errorCallback: error =>
+        errorCallback: (error) =>
           this.axiosReqestError("User Login", error.response.data.message)
       };
       this.login(data);
@@ -325,17 +328,10 @@ export default {
       if (this.loginForm.password.length == 0) return false;
       return true;
     },
-    totalUsers() {
-      return this.$store.state.info.totalUsers;
-    },
-    allowRegistration() {
-      return this.$store.state.info.allowRegistration;
-    },
+    ...mapState(useInfoStore, ["totalUsers", "allowRegistration"]),
+    ...mapState(useUserStore, ["isAuthenticatePending"]),
     showRegistrationForm() {
       return this.totalUsers == 0 || this.allowRegistration;
-    },
-    isAuthenticatePending() {
-      return this.$store.state.user.isAuthenticatePending;
     }
   },
   watch: {
@@ -354,8 +350,7 @@ export default {
       },
       immediate: true
     }
-  },
-  mounted() {}
+  }
 };
 </script>
 

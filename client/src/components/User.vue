@@ -1,39 +1,37 @@
 <template>
-  <div class="form-inline my-2 my-lg-0" style="margin-right: 10px">
-    <div class="dropdown show">
-      <a
-        class="btn-outline-light btn-sm dropdown-toggle"
-        href="#"
-        role="button"
+  <div
+    class="d-flex align-items-center my-2 my-lg-0"
+    style="margin-right: 10px"
+  >
+    <div class="dropdown">
+      <button
+        type="button"
+        class="btn btn-outline-light btn-sm dropdown-toggle"
         id="dropdownMenuLink"
-        data-toggle="dropdown"
-        aria-haspopup="true"
+        data-bs-toggle="dropdown"
         aria-expanded="false"
       >
         {{ display }}
-      </a>
+      </button>
 
       <ul
-        class="dropdown-menu dropdown-menu-right"
+        class="dropdown-menu dropdown-menu-end"
         aria-labelledby="dropdownMenuLink"
-        role="menu"
       >
-        <li>
-          <a
-            v-show="$store.getters['user/isAdmin']"
-            class="dropdown-item"
-            href="#"
+        <li v-show="isAdmin">
+          <RouterLink class="dropdown-item" to="/admin/panel"
+            >Admin Panel</RouterLink
           >
-            <RouterLink class="route" to="/admin/panel">Admin Panel</RouterLink>
-          </a>
         </li>
         <li>
-          <a class="dropdown-item" href="#">
-            <RouterLink class="route" to="/user">User Settings</RouterLink>
-          </a>
+          <RouterLink class="dropdown-item" to="/user"
+            >User Settings</RouterLink
+          >
         </li>
         <li>
-          <a class="dropdown-item" href="#" @click="logoutButton">Logout</a>
+          <button type="button" class="dropdown-item" @click="logoutButton">
+            Logout
+          </button>
         </li>
       </ul>
     </div>
@@ -41,24 +39,23 @@
 </template>
 
 <script>
-import { mapActions } from "vuex";
+import { mapActions, mapState } from "pinia";
+import { useUserStore } from "@/stores/user";
 
 export default {
   name: "User",
   methods: {
-    ...mapActions("user", ["logout"]),
+    ...mapActions(useUserStore, ["logout"]),
     logoutButton() {
       if (this.$route.name === "annotate") {
-        this.$router.replace({ name: "datasets" }, this.logout);
+        this.$router.replace({ name: "datasets" }).then(() => this.logout());
         return;
       }
       this.logout();
     }
   },
   computed: {
-    user() {
-      return this.$store.state.user.user;
-    },
+    ...mapState(useUserStore, ["user", "isAdmin"]),
     display() {
       if (!this.user) return "";
       return this.user.name.length === 0 ? this.user.username : this.user.name;
@@ -66,12 +63,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-a:hover {
-  text-decoration: none;
-}
-.route {
-  color: black;
-}
-</style>

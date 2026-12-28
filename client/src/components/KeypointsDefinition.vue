@@ -1,7 +1,7 @@
 <template>
   <div>
     <i
-      class="fa fa-plus"
+      class="fa-solid fa-plus"
       style="float: right; margin: 0 4px; color: green"
       @click="createKeypoints"
     />
@@ -18,19 +18,23 @@
     </div>
 
     <form>
-      <ul class="list-group" style="height: 50%;">
+      <ul class="list-group" style="height: 50%">
         <li v-if="keypoints.length == 0" class="list-group-item keypoint-item">
           <i class="subtitle">No keypoints.</i>
         </li>
-        <li v-for="(object, index) in keypoints" :key="index" class="list-group-item keypoint-item">
-          <div class="row form-group" style="cell">
+        <li
+          v-for="(object, index) in keypoints"
+          :key="index"
+          class="list-group-item keypoint-item"
+        >
+          <div class="row mb-3">
             <!-- :class="{'was-validated': object.label_error.length === 0 }" -->
-            <div class="col-sm-5" style="padding-right: 5px;">
+            <div class="col-sm-5" style="padding-right: 5px">
               <input
                 :value="object.label"
                 type="text"
                 class="keypoint-input form-control"
-                :class="{'is-invalid': object.label_error.length !== 0}"
+                :class="{ 'is-invalid': object.label_error.length !== 0 }"
                 :required="object.edges.length !== 0"
                 :placeholder="keyTitle"
                 @input="keypointLabelUpdated(index, $event.target.value)"
@@ -40,20 +44,25 @@
 
             <div class="col-sm-1 keypoint-color">
               <!-- <input v-model="object.color" type="color" class="form-control" /> -->
-              <input :value="object.color" @input="colorUpdated(index, $event.target.value)" type="color" class="form-control" />
+              <input
+                :value="object.color"
+                @input="colorUpdated(index, $event.target.value)"
+                type="color"
+                class="form-control"
+              />
             </div>
 
-            <div class="col-sm-6" style="padding-left: 5px;">
+            <div class="col-sm-6" style="padding-left: 5px">
               <TagsInput
-                :value="object.edges"
+                :model-value="object.edges"
                 placeholder="Add connected label"
                 class="keypoint-input"
-                :elementId="`index${index}`"
+                :element-id="`index${index}`"
                 :existing-tags="otherKeypointLabels(object.label)"
-                :onlyExistingTags="true"
+                :only-existing-tags="true"
                 :typeahead="true"
                 :typeahead-activation-threshold="0"
-                @input="keypointEdgesUpdated(index, $event)"
+                @update:model-value="keypointEdgesUpdated(index, $event)"
               ></TagsInput>
             </div>
           </div>
@@ -64,7 +73,7 @@
 </template>
 
 <script>
-import TagsInput from "@/components/TagsInput";
+import TagsInput from "@/components/TagsInput.vue";
 
 const DISTINCT_COLORS = [
   "#bf5c4d",
@@ -105,7 +114,7 @@ export default {
   name: "KeypointsDefinition",
   components: { TagsInput },
   props: {
-    value: {
+    modelValue: {
       type: Object,
       required: true
     },
@@ -126,6 +135,7 @@ export default {
       default: ""
     }
   },
+  emits: ["update:modelValue", "initialized"],
   computed: {
     valid() {
       if (!this.isMounted) {
@@ -144,7 +154,7 @@ export default {
       keypoints: [],
       hiddenValue: { edges: [], labels: [], colors: [] },
       isMounted: false,
-      nextDistinct: -1,
+      nextDistinct: -1
     };
   },
   created() {
@@ -158,19 +168,19 @@ export default {
     export() {
       let keypoints = [];
 
-      for (let i=0; i < this.value.labels.length; ++i) {
+      for (let i = 0; i < this.modelValue.labels.length; ++i) {
         keypoints.push({
-          label: this.value.labels[i],
+          label: this.modelValue.labels[i],
           edges: [],
           label_error: "",
-          color: this.value.colors[i],
+          color: this.modelValue.colors[i]
         });
       }
-      this.value.edges.forEach(edge => {
+      this.modelValue.edges.forEach((edge) => {
         let label0 = edge[0] - 1;
         let label1 = edge[0] - 1;
-        keypoints[label0].edges.push(this.value.labels[label1]);
-        keypoints[label1].edges.push(this.value.labels[label0]);
+        keypoints[label0].edges.push(this.modelValue.labels[label1]);
+        keypoints[label1].edges.push(this.modelValue.labels[label0]);
       });
 
       return keypoints;
@@ -180,34 +190,34 @@ export default {
         label: "",
         label_error: "",
         edges: [],
-        color: this.nextDistinctColor(),
+        color: this.nextDistinctColor()
       });
     },
     keypointsFromProp() {
       let keypoints = [];
       if (
-        this.value != null &&
-        this.value.labels != null &&
-        this.value.labels.length
+        this.modelValue != null &&
+        this.modelValue.labels != null &&
+        this.modelValue.labels.length
       ) {
-        for (let i=0; i < this.value.labels.length; ++i) {
-          let label = this.value.labels[i];
+        for (let i = 0; i < this.modelValue.labels.length; ++i) {
+          let label = this.modelValue.labels[i];
           if (label.length > 0) {
             keypoints.push({
               label,
               label_error: "",
               edges: [],
-              color: this.value.colors[i] || "#000",
+              color: this.modelValue.colors[i] || "#000"
             });
           }
         }
 
-        this.value.edges.forEach(edge => {
+        this.modelValue.edges.forEach((edge) => {
           let label0 = edge[0] - 1;
           let label1 = edge[1] - 1;
           if (label0 < keypoints.length && label1 < keypoints.length) {
-            keypoints[label0].edges.push(this.value.labels[label1]);
-            keypoints[label1].edges.push(this.value.labels[label0]);
+            keypoints[label0].edges.push(this.modelValue.labels[label1]);
+            keypoints[label1].edges.push(this.modelValue.labels[label0]);
           }
         });
       }
@@ -216,7 +226,7 @@ export default {
     colorUpdated(index, color) {
       this.keypoints[index].color = color;
       this.hiddenValue = this.propFomKeypoints();
-      this.$emit("input", this.hiddenValue);
+      this.$emit("update:modelValue", this.hiddenValue);
     },
     keypointLabelUpdated(index, label) {
       let current_kp = this.keypoints[index];
@@ -248,19 +258,19 @@ export default {
           for (let i = 0; i < this.keypoints.length; ++i) {
             if (i !== index) {
               let kp = this.keypoints[i];
-              kp.edges = kp.edges.map(edge => {
+              kp.edges = kp.edges.map((edge) => {
                 return edge === previous_label ? label : edge;
               });
             }
           }
         }
         this.hiddenValue = this.propFomKeypoints();
-        this.$emit("input", this.hiddenValue);
+        this.$emit("update:modelValue", this.hiddenValue);
       } else if (label !== "") {
         for (let i = 0; i < this.keypoints.length; ++i) {
           if (i !== index) {
             let kp = this.keypoints[i];
-            kp.edges = kp.edges.filter(edge => {
+            kp.edges = kp.edges.filter((edge) => {
               return edge != previous_label;
             });
           }
@@ -271,7 +281,7 @@ export default {
       let new_edges = new Set(edges);
       let current_kp = this.keypoints[index];
       // need to update the keypoints on the other end of the edges
-      this.keypoints.forEach(kp => {
+      this.keypoints.forEach((kp) => {
         if (kp.label !== current_kp.label) {
           // edges go both ways; sync other end
           let kp_edges = new Set(kp.edges);
@@ -285,7 +295,11 @@ export default {
             kp_edges.add(current_kp.label);
             kp.edges = Array.from(kp_edges);
           }
-          if (kp.edges.length === 0 && kp.label.length === 0 && kp.label_error) {
+          if (
+            kp.edges.length === 0 &&
+            kp.label.length === 0 &&
+            kp.label_error
+          ) {
             kp.label_error = "";
           }
         }
@@ -293,20 +307,20 @@ export default {
 
       this.keypoints[index].edges = edges;
       this.hiddenValue = this.propFomKeypoints();
-      this.$emit("input", this.hiddenValue);
+      this.$emit("update:modelValue", this.hiddenValue);
     },
     propFomKeypoints() {
       let edge_labels = {};
       let labels = [];
       let colors = [];
-      this.keypoints.forEach(kp => {
+      this.keypoints.forEach((kp) => {
         if (kp.label.length > 0) {
           labels.push(kp.label);
           colors.push(kp.color);
         }
-      })
-      this.keypoints.forEach(kp => {
-        kp.edges.forEach(edge => {
+      });
+      this.keypoints.forEach((kp) => {
+        kp.edges.forEach((edge) => {
           if (edge in edge_labels) {
             edge_labels[edge].add(kp.label);
           } else {
@@ -318,7 +332,7 @@ export default {
       let edges = [];
       for (const label in edge_labels) {
         let label_index = labels.indexOf(label) + 1;
-        edge_labels[label].forEach(edge => {
+        edge_labels[label].forEach((edge) => {
           let edge_index = labels.indexOf(edge) + 1;
           edges.push([label_index, edge_index]);
         });
@@ -328,7 +342,7 @@ export default {
     otherKeypointLabels(current_label) {
       let labels = {};
       if (this.keypoints != null) {
-        this.keypoints.forEach(keypoint => {
+        this.keypoints.forEach((keypoint) => {
           if (keypoint.label !== "" && keypoint.label !== current_label) {
             labels[keypoint.label] = keypoint.label;
           }
@@ -344,9 +358,9 @@ export default {
     }
   },
   watch: {
-    value() {
-      if (this.hiddenValue !== this.value) {
-        this.hiddenValue = this.value;
+    modelValue() {
+      if (this.hiddenValue !== this.modelValue) {
+        this.hiddenValue = this.modelValue;
         this.keypoints = this.keypointsFromProp();
       }
     }

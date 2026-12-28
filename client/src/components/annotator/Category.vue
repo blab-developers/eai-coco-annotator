@@ -12,11 +12,15 @@
         <div @click="onEyeClick">
           <i
             v-if="isVisible"
-            class="fa fa-eye category-icon"
+            class="fa-solid fa-eye category-icon"
             :style="{ color: showAnnotations ? 'white' : color }"
             aria-hidden="true"
           />
-          <i v-else class="fa fa-eye-slash category-icon" aria-hidden="true" />
+          <i
+            v-else
+            class="fa-solid fa-eye-slash category-icon"
+            aria-hidden="true"
+          />
         </div>
 
         <button
@@ -30,16 +34,16 @@
         </button>
 
         <i
-          class="fa fa-gear category-icon"
-          data-toggle="modal"
-          :data-target="'#categorySettings' + category.id"
+          class="fa-solid fa-gear category-icon"
+          data-bs-toggle="modal"
+          :data-bs-target="'#categorySettings' + category.id"
           style="float: right; color: white"
           aria-hidden="true"
         />
 
         <i
           @click="createAnnotation"
-          class="fa fa-plus category-icon"
+          class="fa-solid fa-plus category-icon"
           style="float: right; color: white; padding-right: 0"
           aria-hidden="true"
         />
@@ -49,7 +53,7 @@
     <ul v-show="showAnnotations" ref="collapse" class="list-group">
       <li
         v-show="this.category.annotations.length > 0"
-        class="list-group-item btn btn-link btn-sm text-left"
+        class="list-group-item btn btn-link btn-sm text-start"
         :style="{ 'background-color': backgroundColor, color: 'white' }"
       >
         <input
@@ -97,17 +101,15 @@
             <h5 class="modal-title">{{ category.name }}</h5>
             <button
               type="button"
-              class="close"
-              data-dismiss="modal"
+              class="btn-close"
+              data-bs-dismiss="modal"
               aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
+            ></button>
           </div>
           <div class="modal-body">
             <form>
-              <div class="form-group">
-                <label>Supercategory</label>
+              <div class="mb-3">
+                <label class="form-label">Supercategory</label>
                 <input
                   type="text"
                   class="form-control"
@@ -116,15 +118,16 @@
                 />
               </div>
 
-              <div class="form-group row">
+              <div class="row mb-3">
                 <label class="col-sm-2 col-form-label">Color</label>
                 <div class="col-sm-9">
                   <input v-model="color" type="color" class="form-control" />
                 </div>
               </div>
 
-              <div class="form-group">
-                <KeypointsDefinition ref="keypoints"
+              <div class="mb-3">
+                <KeypointsDefinition
+                  ref="keypoints"
                   v-model="keypoint"
                   element-id="keypointLabels"
                 ></KeypointsDefinition>
@@ -138,12 +141,14 @@
               @click="onUpdateClick"
               :disabled="!isFormValid"
               :class="{ disabled: !isFormValid }"
-              data-dismiss="modal"
-            >Update</button>
+              data-bs-dismiss="modal"
+            >
+              Update
+            </button>
             <button
               type="button"
               class="btn btn-secondary"
-              data-dismiss="modal"
+              data-bs-dismiss="modal"
             >
               Close
             </button>
@@ -155,14 +160,12 @@
 </template>
 
 <script>
-import paper from "paper";
+import paper from "@/paper";
 
 import Annotations from "@/models/annotations";
-import Annotation from "@/components/annotator/Annotation";
-import KeypointsDefinition from "@/components/KeypointsDefinition";
-import JQuery from "jquery";
-
-let $ = JQuery;
+import Annotation from "@/components/annotator/Annotation.vue";
+import KeypointsDefinition from "@/components/KeypointsDefinition.vue";
+import { socket, subscribe } from "@/socket";
 
 export default {
   name: "Category",
@@ -209,7 +212,8 @@ export default {
       required: true
     }
   },
-  data: function() {
+  emits: ["click", "keypoints-complete"],
+  data: function () {
     return {
       group: null,
       supercategory: this.category.supercategory,
@@ -217,13 +221,13 @@ export default {
       keypoint: {
         labels: [...this.category.keypoint_labels],
         edges: [...this.category.keypoint_edges],
-        colors: [...this.category.keypoint_colors],
+        colors: [...this.category.keypoint_colors]
       },
       selectedAnnotation: -1,
       showAnnotations: false,
       isVisible: false,
       search: "",
-      isMounted: false,
+      isMounted: false
     };
   },
   methods: {
@@ -237,7 +241,7 @@ export default {
       this.keypoint = {
         labels: [...this.category.keypoint_labels],
         edges: [...this.category.keypoint_edges],
-        colors: [...this.category.keypoint_colors],
+        colors: [...this.category.keypoint_colors]
       };
     },
     /**
@@ -248,9 +252,9 @@ export default {
       let annotationId = this.category.annotations.length;
       Annotations.create({
         image_id: parent.image.id,
-        category_id: this.category.id,
-      }).then(response => {
-        this.$socket.emit("annotation", {
+        category_id: this.category.id
+      }).then((response) => {
+        socket.emit("annotation", {
           action: "create",
           category_id: this.category.id,
           annotation: response.data
@@ -264,7 +268,7 @@ export default {
           this.$emit("click", {
             annotation: annotationId,
             category: this.index,
-            keypoint: -1,
+            keypoint: -1
           });
         });
 
@@ -274,7 +278,7 @@ export default {
         let annotations = this.$refs.annotation;
         if (annotations == null) return;
 
-        let annotation = annotations[annotationId - 1];
+        let annotation = this.getAnnotation(annotationId - 1);
         if (annotation == null) {
           this.$parent.scrollElement(this.$el);
         } else {
@@ -308,11 +312,11 @@ export default {
         supercategory: this.category.supercategory,
         keypoint_labels: this.category.keypoint_labels,
         keypoint_edges: this.category.keypoint_edges,
-        keypoint_colors: this.category.keypoint_colors,
+        keypoint_colors: this.category.keypoint_colors
       };
 
-      if (refs.hasOwnProperty("annotation")) {
-        refs.annotation.forEach(annotation => {
+      if (refs.annotation) {
+        refs.annotation.forEach((annotation) => {
           categoryData.annotations.push(annotation.export());
         });
       }
@@ -324,7 +328,7 @@ export default {
       this.keypoint.edges.push(edge);
     },
     removeKeypointEdge(edge) {
-      let index = this.keypoint.edges.findIndex(e => {
+      let index = this.keypoint.edges.findIndex((e) => {
         let i1 = Math.min(edge[0], edge[1]) == Math.min(e[0], e[1]);
         let i2 = Math.max(edge[0], edge[1]) == Math.max(e[0], e[1]);
 
@@ -336,7 +340,7 @@ export default {
         this.keypoint.edges.splice(index, 1);
         let annotations = this.$refs.annotation;
         if (annotations) {
-          annotations.forEach(a => a.keypoints.removeLine(edge));
+          annotations.forEach((a) => a.keypoints.removeLine(edge));
         }
       }
     },
@@ -355,7 +359,7 @@ export default {
           this.$emit("click", {
             annotation: this.selectedAnnotation,
             category: this.index,
-            keypoint: -1,
+            keypoint: -1
           });
         }
     },
@@ -366,7 +370,7 @@ export default {
       let indices = {
         annotation: annotation_index,
         category: this.index,
-        keypoint: keypoint_index,
+        keypoint: keypoint_index
       };
       this.selectedAnnotation = annotation_index;
       this.showAnnotations = true;
@@ -380,7 +384,7 @@ export default {
       let indices = {
         annotation: index,
         category: this.index,
-        keypoint: -1 
+        keypoint: -1
       };
       this.selectedAnnotation = index;
       this.showAnnotations = true;
@@ -417,7 +421,8 @@ export default {
     getAnnotation(index) {
       let ref = this.$refs.annotation;
       if (ref == null) return null;
-      return this.$refs.annotation[index];
+      // Vue does not keep v-for ref arrays in list order.
+      return ref.find((annotation) => annotation.index === index);
     },
     /**
      * Sets color of current group depending on state.
@@ -430,9 +435,9 @@ export default {
       if (!this.isVisible) return;
 
       if (this.showAnnotations) {
-        annotations.forEach(a => a.setColor());
+        annotations.forEach((a) => a.setColor());
       } else {
-        annotations.forEach(a => {
+        annotations.forEach((a) => {
           a.compoundPath.fillColor = this.color;
           a.keypoints.color = this.darkHSL;
           a.keypoints.bringToFront();
@@ -447,11 +452,28 @@ export default {
       let indices = {
         annotation: this.selectedAnnotation,
         category: this.index,
-        keypoint: -1,
+        keypoint: -1
       };
       this.$emit("click", indices);
 
       if (this.category.annotations.length === 0) this.isVisible = false;
+    },
+    onSocketAnnotation(data) {
+      let action = data.action;
+      let annotation = data.annotation;
+
+      if (annotation.image_id != this.$parent.image.id) return;
+      if (annotation.category_id != this.category.id) return;
+
+      let found = this.category.annotations.findIndex(
+        (a) => a.id == annotation.id
+      );
+
+      if (found == -1) {
+        if (action == "create") {
+          this.category.annotations.push(annotation);
+        }
+      }
     }
   },
   computed: {
@@ -461,7 +483,7 @@ export default {
       return this.category.name.toLowerCase().includes(search);
     },
     getCategoriesList() {
-      return this.allCategories.map(category => ({
+      return this.allCategories.map((category) => ({
         value: category.id,
         text: category.name
       }));
@@ -506,13 +528,13 @@ export default {
       let annotations = this.$refs.annotation;
       if (annotations == null) return;
 
-      annotations.forEach(a => (a.compoundPath.opacity = this.opacity));
+      annotations.forEach((a) => (a.compoundPath.opacity = this.opacity));
     },
     isVisible(newVisible) {
       let annotations = this.$refs.annotation;
       if (annotations == null) return;
 
-      annotations.forEach(a => {
+      annotations.forEach((a) => {
         a.keypoints.visible = newVisible;
         a.isVisible = newVisible;
       });
@@ -532,29 +554,18 @@ export default {
       this.initCategory();
     }
   },
-  sockets: {
-    annotation(data) {
-      let action = data.action;
-      let annotation = data.annotation;
-
-      if (annotation.image_id != this.$parent.image.id) return;
-      if (annotation.category_id != this.category.id) return;
-
-      let found = this.category.annotations.findIndex(
-        a => a.id == annotation.id
-      );
-
-      if (found == -1) {
-        if (action == "create") {
-          this.category.annotations.push(annotation);
-        }
-      }
-    }
+  created() {
+    this.unsubscribe = subscribe({ annotation: this.onSocketAnnotation });
+  },
+  unmounted() {
+    this.unsubscribe();
   },
   mounted() {
     this.initCategory();
-    $(this.$refs.category_settings).on(
-      "hidden.bs.modal", this.resetCategorySettings);
+    this.$refs.category_settings.addEventListener(
+      "hidden.bs.modal",
+      this.resetCategorySettings
+    );
     this.isMounted = true;
   }
 };
