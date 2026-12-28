@@ -15,8 +15,12 @@ from database import connect_mongo
 from webserver import app
 
 
+@pytest.fixture(scope="session", autouse=True)
+def database():
+    """Connect before anything, so that a class's own setup can use the database whichever tests are selected."""
+    connect_mongo('webserver')
+
+
 @pytest.fixture
 def client():
-    connect_mongo('webserver')
-    test_client = app.test_client()
-    return test_client
+    return app.test_client()
