@@ -64,11 +64,5 @@ class Config:
     LOGIN_DISABLED = get_bool("LOGIN_DISABLED", False)
     ALLOW_REGISTRATION = get_bool('ALLOW_REGISTRATION', True)
 
-    ### Models
-    MASK_RCNN_FILE = os.getenv("MASK_RCNN_FILE", "")
-    MASK_RCNN_CLASSES = os.getenv("MASK_RCNN_CLASSES", "BG")
-
-    DEXTR_FILE = os.getenv("DEXTR_FILE", "/models/dextr_pascal-sbd.h5")
-
 
 __all__ = ["Config"]

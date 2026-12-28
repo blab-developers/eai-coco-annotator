@@ -32,7 +32,6 @@ services:
     secrets: [secret_key, celery_broker_url]
     volumes:
       - "./datasets:/datasets"
-      - "./models:/models"
     depends_on:
       - database
       - workers

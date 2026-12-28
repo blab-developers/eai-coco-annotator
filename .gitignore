@@ -10,7 +10,6 @@ dist/*
 !dist/.gitkeep
 
 docs/.vuepress/dist/*
-models/*.h5
 
 # Secret files the Compose files mount (docs/secrets.md)
 .secrets/

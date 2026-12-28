@@ -1,13 +1,10 @@
 # One image for COCO Annotator. The webserver and the workers are the same image: the container command chooses the role
 # (this CMD runs the webserver; the workers run `celery -A workers worker -l info`).
 
-FROM tensorflow/tensorflow:1.14.0-gpu-py3 AS python-env
+FROM python:3.6-bullseye AS python-env
 
-# The base image ships NVIDIA apt sources whose signing key has since been rotated, so apt-get update fails on them.
-# Nothing here installs from them: the CUDA runtime is already in the base image.
-RUN rm -f /etc/apt/sources.list.d/cuda.list /etc/apt/sources.list.d/nvidia-ml.list && apt-get update
-# git for the DEXTR clone; libsm6, libice6, libxext6 and libxrender1 are the system libraries the opencv-python wheel links against.
-RUN apt-get install -y --no-install-recommends git libsm6 libice6 libxext6 libxrender1
+# libsm6, libice6, libxext6 and libxrender1 are the system libraries the opencv-python wheel links against.
+RUN apt-get update && apt-get install -y --no-install-recommends libsm6 libice6 libxext6 libxrender1
 
 WORKDIR /workspace/
 
@@ -18,15 +15,6 @@ COPY ./backend/requirements.txt /workspace/
 RUN pip install -r requirements.txt && \
     pip install gunicorn[eventlet]==19.9.0 && \
     pip install pycocotools
-
-# Install maskrcnn
-RUN git clone --single-branch --depth 1 https://github.com/matterport/Mask_RCNN.git /tmp/maskrcnn
-#RUN cd /tmp/maskrcnn && pip install -r requirements.txt
-RUN cd /tmp/maskrcnn && python3 setup.py install
-
-# Install DEXTR
-COPY ./backend/requirements-dextr.txt /workspace/
-RUN pip install --no-cache-dir --no-deps -r requirements-dextr.txt
 
 RUN apt-get -y -o Dpkg::Options::="--force-confmiss" install --reinstall netbase && rm -rf /var/lib/apt/lists/*
 

@@ -1,5 +1,7 @@
+import cv2
 import imantics as im
 import json
+import numpy as np
 
 from mongoengine import *
 
@@ -83,7 +85,7 @@ class AnnotationModel(DynamicDocument):
         """ Returns binary mask of annotation """
         mask = np.zeros((self.height, self.width))
         pts = [
-            np.array(anno).reshape(-1, 2).round().astype(int)
+            np.array(anno).reshape(-1, 2).round().astype(np.int32)
             for anno in self.segmentation
         ]
         mask = cv2.fillPoly(mask, pts, 1)

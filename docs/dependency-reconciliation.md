@@ -2,7 +2,7 @@
 
 The archived Dependabot proposals below were reviewed while consolidating branches. Their commits are retained as merge parents. Their dependency changes are intentionally unapplied.
 
-This application pins a legacy TensorFlow 1, Python 3.6 and Vue toolchain. The proposals were generated for the older tree, and the full Docker, MongoDB and legacy runtime integration suite is unavailable in this environment. Applying unverified dependency changes would change the deployed runtime during an import-boundary refactor. The existing pins remain in force and the security implications of those versions remain unresolved. These proposals do not establish that the installed dependencies are secure.
+This application pins a legacy Python 3.6 and Vue toolchain. The proposals were generated for the older tree, and the full Docker, MongoDB and legacy runtime integration suite is unavailable in this environment. Applying unverified dependency changes would change the deployed runtime during an import-boundary refactor. The existing pins remain in force and the security implications of those versions remain unresolved. These proposals do not establish that the installed dependencies are secure.
 
 | Branch | Commit | Proposed change |
 | --- | --- | --- |

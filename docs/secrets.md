@@ -67,7 +67,7 @@ services:
         target: /etc/rabbitmq/conf.d/20-default-user.conf
 ```
 
-`docker-compose.yml`, `docker-compose.build.yml`, `docker-compose.dev.yml` and `docker-compose.gpu.yml` all follow this
+`docker-compose.yml`, `docker-compose.build.yml` and `docker-compose.dev.yml` all follow this
 pattern. `.secrets/` is ignored by git.
 
 ## Kubernetes
