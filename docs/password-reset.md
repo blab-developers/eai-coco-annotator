@@ -13,9 +13,9 @@ host.
 
 ## Before the deploy
 
-- The webserver must run **one** Gunicorn worker. Socket.IO keeps each session in one process, and with `--workers 2`
-  a share of its requests answers HTTP 400 (7 of 20 in a test of this image). `eai-infra`'s `eai-catalog-coco` role
-  passes `--workers 2`; change it to 1, or remove the option, before deploying.
+- The webserver must run **one** Gunicorn worker, as the image's own command does. Socket.IO keeps each session in one
+  process, and with `--workers 2` a share of its requests answers HTTP 400 (7 of 20 in a test of this image). Deploy
+  with an `eai-infra` whose `eai-catalog-coco` role passes `--workers 1`.
 - Let queued tasks finish: the queue is not carried over (next section). Stop the webserver so that no new task or
   edit arrives, wait until every queue shows 0 messages, then stop the workers.
 
