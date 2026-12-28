@@ -42,7 +42,10 @@ class ImageModel(DynamicDocument):
     width = IntField(required=True)
     height = IntField(required=True)
     file_name = StringField()
-    
+    # The file_signature of the file when width and height were read from it
+    file_size = IntField()
+    file_mtime_ns = IntField()
+
     # True if the image is annotated
     annotated = BooleanField(default=False)
     # Poeple currently annotation the image
@@ -80,12 +83,39 @@ class ImageModel(DynamicDocument):
         except NotUniqueError:
             return cls.objects.get(path=path), False
 
+    @staticmethod
+    def file_signature(path):
+        """(size, modification time) of the file at `path`, or None if there is none. A write changes it."""
+        try:
+            status = Path(path).stat()
+        except FileNotFoundError:
+            return None
+        return status.st_size, status.st_mtime_ns
+
+    def reread_file(self):
+        """Take in a file that was written to since it was last read. Returns whether it was."""
+        signature = self.file_signature(self.path)
+        if signature == (self.file_size, self.file_mtime_ns):
+            return False
+
+        with Image.open(self.path) as picture:
+            width, height = picture.size
+        changes = {"width": width, "height": height, "file_size": signature[0], "file_mtime_ns": signature[1],
+                   "regenerate_thumbnail": True}
+        self.update(**changes)
+        for name, value in changes.items():
+            setattr(self, name, value)
+        return True
+
     @classmethod
     def create_from_path(cls, path, dataset_id=None):
 
+        # Before reading, so that a write during the read is noticed later
+        signature = cls.file_signature(path)
         pil_image = Image.open(path)
 
         image = cls()
+        image.file_size, image.file_mtime_ns = signature
         image.file_name = os.path.basename(path)
         image.path = path
         image.width = pil_image.size[0]

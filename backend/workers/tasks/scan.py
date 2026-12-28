@@ -10,6 +10,7 @@ from ..socket_emitter import create_socket
 from .thumbnails import thumbnail_generate_single_image
 
 import os
+import time
 
 
 @shared_task
@@ -25,7 +26,8 @@ def scan_dataset(task_id, dataset_id):
     toplevel = list(os.listdir(directory))
     task.info(f"Scanning {directory}")
 
-    count = 0
+    # path -> file signature, for the files without a record
+    found = {}
     for root, dirs, files in os.walk(directory):
 
         dirs[:] = [name for name in dirs if name not in Config.IGNORE_DIRECTORIES]
@@ -43,16 +45,28 @@ def scan_dataset(task_id, dataset_id):
         for file in files:
             path = os.path.join(root, file)
 
-            if path.endswith(ImageModel.PATTERN):
-                try:
-                    _, created = ImageModel.register(path, dataset.id)
-                except Exception as error:
-                    task.warning(f"Could not read {path}: {error}")
-                    continue
+            if path.endswith(ImageModel.PATTERN) and ImageModel.objects(path=path).first() is None:
+                found[path] = ImageModel.file_signature(path)
 
-                if created:
-                    count += 1
-                    task.info(f"New file found: {path}")
+    # A file that changes while we wait is still being written
+    if found:
+        time.sleep(Config.FILE_SETTLE_SECONDS)
+
+    count = 0
+    for path, signature in found.items():
+        if ImageModel.file_signature(path) != signature:
+            task.warning(f"Still being written, left for the next scan: {path}")
+            continue
+
+        try:
+            _, created = ImageModel.register(path, dataset.id)
+        except Exception as error:
+            task.warning(f"Could not read {path}: {error}")
+            continue
+
+        if created:
+            count += 1
+            task.info(f"New file found: {path}")
 
     [thumbnail_generate_single_image.delay(image.id) for image in ImageModel.objects(regenerate_thumbnail=True).all()]
 

@@ -24,6 +24,7 @@ class _Socket:
 @pytest.fixture
 def datasets_directory(tmp_path, monkeypatch):
     monkeypatch.setattr(Config, "DATASET_DIRECTORY", str(tmp_path) + "/")
+    monkeypatch.setattr(Config, "FILE_SETTLE_SECONDS", 0)
     monkeypatch.setitem(workers.celery.conf, "task_always_eager", True)
     monkeypatch.setitem(workers.celery.conf, "task_eager_propagates", True)
     for module in (data, scan):

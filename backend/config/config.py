@@ -21,6 +21,8 @@ class Config:
     FILE_WATCHER = True
     # Bind mounts from Windows and macOS may require polling for file changes.
     FILE_WATCHER_POLLING = get_bool("FILE_WATCHER_POLLING", False)
+    # A file written into a dataset folder is read once it has stayed unchanged this long
+    FILE_SETTLE_SECONDS = 5.0
     # Directory names the file watcher and the dataset scan skip (".thumbnail" is ImageModel.THUMBNAIL_DIRECTORY)
     IGNORE_DIRECTORIES = [".thumbnail", "_settings"]
 

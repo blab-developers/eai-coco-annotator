@@ -94,20 +94,30 @@ class Images(Resource):
             return {'message': 'invalid file name'}, 400
         path = Path(directory) / filename
 
-        if path.exists():
-            return {'message': 'file already exists'}, 400
-
         # The file watcher must never see half a file: write under a name it ignores, then rename
         partial = path.with_name(f".upload-{uuid4().hex}.part")
         try:
             with Image.open(io.BytesIO(image.read())) as pil_image:
                 pil_image.save(partial, Image.registered_extensions()[path.suffix.lower()])
-            partial.replace(path)
+
+            # Claim the name first: a file is created exclusively by one caller only, whereas a rename overwrites
+            try:
+                path.open("xb").close()
+            except FileExistsError:
+                return {'message': 'file already exists'}, 400
+
+            try:
+                partial.replace(path)
+            except BaseException:
+                path.unlink()
+                raise
         finally:
             partial.unlink(missing_ok=True)
 
         image.close()
-        db_image, _ = ImageModel.register(str(path), dataset_id)
+        db_image, created = ImageModel.register(str(path), dataset_id)
+        if not created:
+            db_image.reread_file()
         generate_thumbnail(db_image)
         return db_image.id
 

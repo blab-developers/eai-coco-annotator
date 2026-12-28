@@ -28,6 +28,7 @@ def dataset(client, tmp_path, monkeypatch):
     directory = tmp_path / "datasets"
     directory.mkdir()
     monkeypatch.setattr(Config, "DATASET_DIRECTORY", f"{directory}/")
+    monkeypatch.setattr(Config, "FILE_SETTLE_SECONDS", 0.2)
     ImageModel.objects.delete()
     DatasetModel.objects(name="new-files").delete()
     dataset = DatasetModel(name="new-files").save()
@@ -139,6 +140,8 @@ def test_a_repeated_event_is_harmless(dataset, no_worker):
     handler.dispatch(FileCreatedEvent(path))
     handler.dispatch(FileCreatedEvent(path))
     handler.dispatch(FileMovedEvent(f"{dataset.directory}.upload-0.part", path))
+    _wait_for(lambda: no_worker)
+    handler.stop()
 
     assert [image.id for image in no_worker] == [ImageModel.objects.get(path=path).id]
 
@@ -146,7 +149,7 @@ def test_a_repeated_event_is_harmless(dataset, no_worker):
 @pytest.mark.parametrize("polling", [False, True])
 def test_the_watcher_survives_a_file_it_cannot_read(client, dataset, no_worker, monkeypatch, caplog, polling):
     monkeypatch.setattr(Config, "FILE_WATCHER_POLLING", polling)
-    observer = watcher.run_watcher()
+    observer, handler = watcher.run_watcher()
     try:
         broken = f"{dataset.directory}broken.png"
         with open(broken, "wb") as file:
@@ -161,12 +164,13 @@ def test_the_watcher_survives_a_file_it_cannot_read(client, dataset, no_worker, 
     finally:
         observer.stop()
         observer.join()
+        handler.stop()
 
 
 @pytest.mark.parametrize("polling", [False, True])
 def test_uploading_while_the_watcher_runs(client, dataset, no_worker, monkeypatch, caplog, polling):
     monkeypatch.setattr(Config, "FILE_WATCHER_POLLING", polling)
-    observer = watcher.run_watcher()
+    observer, handler = watcher.run_watcher()
     try:
         uploaded = [_upload(client, dataset, f"{number}.png") for number in range(10)]
         # A file copied in afterwards shows that the watcher has worked through the uploads' events
@@ -179,3 +183,4 @@ def test_uploading_while_the_watcher_runs(client, dataset, no_worker, monkeypatc
     finally:
         observer.stop()
         observer.join()
+        handler.stop()
