@@ -30,10 +30,8 @@ class Config:
     #
     #       A string of "debug", "info", "warning", "error", "critical"
     #
-    #   WORKER_CONNECTIONS - limits the maximum number of simultaneous
-    #       clients that a single process can handle.
-    #
-    #       A positive integer generally set to around 1000.
+    #   WORKER_THREADS - the number of requests, open socket clients
+    #       included, that are served at once
     #
     #   WORKER_TIMEOUT - If a worker does not notify the master process
     #       in this number of seconds it is killed and a new worker is
@@ -48,7 +46,7 @@ class Config:
     SECRET_KEY = read_secret("secret_key")
 
     LOG_LEVEL = 'debug'
-    WORKER_CONNECTIONS = 1000
+    WORKER_THREADS = 100
 
     TESTING = get_bool("TESTING", False)
 

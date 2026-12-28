@@ -1,12 +1,12 @@
 import cv2
-import imantics as im
 import json
 import numpy as np
 
 from mongoengine import *
+from PIL import ImageColor
 
 from .datasets import DatasetModel
-from .categories import CategoryModel
+from .colors import random_color
 from .events import Event
 from flask_login import current_user
 
@@ -69,7 +69,7 @@ class AnnotationModel(DynamicDocument):
                 self.metadata = dataset.default_annotation_metadata.copy()
 
         if self.color is None:
-            self.color = im.Color.random().hex
+            self.color = random_color()
 
         if current_user:
             self.creator = current_user.username
@@ -91,30 +91,25 @@ class AnnotationModel(DynamicDocument):
         mask = cv2.fillPoly(mask, pts, 1)
         return mask
 
+    def draw(self, canvas, color, label):
+        """Draw onto the RGB array `canvas`: a half-transparent fill, the outline and `label`, all in `color`."""
+        mask = self.mask().astype(np.uint8)
+        if not mask.any():
+            return
+        rgb = ImageColor.getrgb(color)[:3]
+        inside = mask.astype(bool)
+        canvas[inside] = (canvas[inside].astype(np.uint16) + rgb) // 2
+        contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(canvas, contours, -1, rgb, 3)
+        x, y, _, _ = cv2.boundingRect(mask)
+        cv2.putText(canvas, label, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.5, rgb, 1, cv2.LINE_AA)
+
     def clone(self):
         """ Creates a clone """
         create = json.loads(self.to_json())
         del create['_id']
 
         return AnnotationModel(**create)
-
-    def __call__(self):
-
-        category = CategoryModel.objects(id=self.category_id).first()
-        if category:
-            category = category()
-
-        data = {
-            'image': None,
-            'category': category,
-            'color': self.color,
-            'polygons': self.segmentation,
-            'width': self.width,
-            'height': self.height,
-            'metadata': self.metadata
-        }
-
-        return im.Annotation(**data)
 
     def add_event(self, e):
         self.update(push__events=e)

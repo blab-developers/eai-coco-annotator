@@ -56,7 +56,7 @@ services:
     networks:
       - cocoannotator
   database:
-    image: mongo:4.0
+    image: mongo:7.0
     container_name: annotator_mongodb
     restart: always
     environment:
@@ -64,6 +64,6 @@ services:
       - MONGO_LOG_DIR=/dev/null
     volumes:
       - "mongodb_data:/data/db"
-    command: "mongod --smallfiles --logpath=/dev/null"
+    command: "mongod --logpath=/dev/null"
     networks:
       - cocoannotator

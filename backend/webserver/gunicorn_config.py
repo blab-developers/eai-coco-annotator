@@ -6,8 +6,9 @@ bind = '0.0.0.0:5000'
 backlog = 2048
 
 workers = 1
-worker_class = 'eventlet'
-worker_connections = Config.WORKER_CONNECTIONS
+# Each socket client holds one thread
+worker_class = 'gthread'
+threads = Config.WORKER_THREADS
 timeout = 30
 keepalive = 2
 

@@ -81,7 +81,6 @@ Several annotation tools are currently available, with most applications as a de
 - Labeling image segments with any number of labels simultaneously
 - Allow custom metadata for each instance or object
 - Advanced selection tools such as Magic Wand
-- Generate datasets using google images
 - User authentication system
 
 For examples and more information check out the [wiki](https://github.com/jsbroks/coco-annotator/wiki).

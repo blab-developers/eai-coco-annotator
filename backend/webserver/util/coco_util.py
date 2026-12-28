@@ -127,10 +127,10 @@ def paperjs_to_coco_cliptobounds(image_width, image_height, paperjs): # todo: th
         
         if inside: # if point is inside the canvas. Otherwise ignore it
             edges = {
-                'w_0': np.array([[0,0],[image_width, 0]], np.float),
-                'w_1': np.array([[0,image_height],[image_width, image_height]], np.float),
-                'h_0': np.array([[0,0],[0, image_height]], np.float),
-                'h_1': np.array([[image_width,0],[image_width, image_height]], np.float),
+                'w_0': np.array([[0,0],[image_width, 0]], float),
+                'w_1': np.array([[0,image_height],[image_width, image_height]], float),
+                'h_0': np.array([[0,0],[0, image_height]], float),
+                'h_1': np.array([[image_width,0],[image_width, image_height]], float),
             }
             prev_point = None
             for i in range(i_start, i_start + len(child_segments)):
@@ -154,7 +154,7 @@ def paperjs_to_coco_cliptobounds(image_width, image_height, paperjs): # todo: th
                         for _, edge in edges.items():
                             intersect = line.intersection(LineString(edge))
                             if not intersect.is_empty:
-                                if intersect.type == 'LineString': intersect = intersect.xy[0]
+                                if intersect.geom_type == 'LineString': intersect = intersect.xy[0]
                                 else: intersect = [intersect.x, intersect.y]
                                 print(x,y, prev_point)
                                 print(intersect, flush=True)
@@ -192,7 +192,7 @@ def get_segmentation_area_and_bbox(segmentation, image_height, image_width):
     rles = mask.frPyObjects(segmentation, image_height, image_width)
     rle = mask.merge(rles)
 
-    return mask.area(rle), mask.toBbox(rle)
+    return int(mask.area(rle)), mask.toBbox(rle).tolist()
 
 
 def get_annotations_iou(annotation_a, annotation_b):

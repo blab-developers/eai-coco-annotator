@@ -9,7 +9,6 @@ from database import (
     ExportModel
 )
 
-# import pycocotools.mask as mask
 import numpy as np
 import time
 import json

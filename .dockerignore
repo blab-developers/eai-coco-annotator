@@ -1,1 +1,4 @@
+.git
+.secrets
+**/__pycache__
 datasets/*

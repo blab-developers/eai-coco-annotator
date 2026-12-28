@@ -1,13 +1,10 @@
-FROM python:3.6
+FROM python:3.12-slim
 
 WORKDIR /workspace/
 
 # Install python package dependices
 COPY ./backend/ /workspace/
-COPY ./.git /workspace/.git
-
-RUN pip install -r requirements.txt &&\
-    pip install pycocotools
+RUN pip install --no-cache-dir -r requirements.txt
 
 ENV LOGIN_DISABLED=true
 CMD pytest

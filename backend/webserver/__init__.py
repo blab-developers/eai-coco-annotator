@@ -1,6 +1,3 @@
-import eventlet
-eventlet.monkey_patch(thread=False)
-
 import sys
 import workers
 
@@ -13,8 +10,7 @@ from database import (
 
 from flask import Flask
 from flask_cors import CORS
-from flask_socketio import SocketIO
-from werkzeug.contrib.fixers import ProxyFix
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from celery import Celery
 
@@ -42,11 +38,13 @@ def create_app():
 
     CORS(flask)
 
-    flask.wsgi_app = ProxyFix(flask.wsgi_app)
     flask.register_blueprint(api)
 
     login_manager.init_app(flask)
-    socketio.init_app(flask, message_queue=Config.CELERY_BROKER_URL)
+    # The development client is proxied, so in development its origin is not this server's
+    socketio.init_app(flask, message_queue=Config.CELERY_BROKER_URL, async_mode='threading',
+                      cors_allowed_origins='*' if Config.DEBUG else None)
+    flask.wsgi_app = ProxyFix(flask.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     return flask
 

@@ -1,22 +1,15 @@
 # One image for COCO Annotator. The webserver and the workers are the same image: the container command chooses the role
 # (this CMD runs the webserver; the workers run `celery -A workers worker -l info`).
 
-FROM python:3.6-bullseye AS python-env
+FROM python:3.12-slim AS python-env
 
-# libsm6, libice6, libxext6 and libxrender1 are the system libraries the opencv-python wheel links against.
-RUN apt-get update && apt-get install -y --no-install-recommends libsm6 libice6 libxext6 libxrender1
+# curl is what the deployment's health check runs
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace/
 
-# Copy backend
 COPY ./backend/requirements.txt /workspace/
-
-# Install python package dependices
-RUN pip install -r requirements.txt && \
-    pip install gunicorn[eventlet]==19.9.0 && \
-    pip install pycocotools
-
-RUN apt-get -y -o Dpkg::Options::="--force-confmiss" install --reinstall netbase && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir -r requirements.txt
 
 FROM node:10 AS build-stage
 
@@ -38,8 +31,6 @@ FROM python-env
 
 WORKDIR /workspace/
 COPY ./backend/ /workspace/
-COPY ./.git /workspace/.git
-RUN python set_path.py
 
 COPY --from=build-stage /workspace/client/dist /workspace/dist
 

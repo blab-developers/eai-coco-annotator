@@ -121,9 +121,6 @@ class DatasetModel(DynamicDocument):
     def can_share(self, user):
         return self.is_owner(user)
     
-    def can_generate(self, user):
-        return self.is_owner(user)
-
     def can_edit(self, user):
         return user.username in self.users or self.is_owner(user)
     
@@ -132,7 +129,6 @@ class DatasetModel(DynamicDocument):
             'owner': self.is_owner(user),
             'edit': self.can_edit(user),
             'share': self.can_share(user),
-            'generate': self.can_generate(user),
             'delete': self.can_delete(user),
             'download': self.can_download(user)
         }

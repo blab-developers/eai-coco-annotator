@@ -9,15 +9,16 @@ celery = Celery(
     broker=Config.CELERY_BROKER_URL
 )
 celery.autodiscover_tasks(['workers.tasks'])
+# The web server queues tasks from its request threads; without this they would get Celery's own default app
+celery.set_default()
 
 
 @worker_process_init.connect
 def connect_worker_database(**kwargs):
     """Connect to MongoDB inside each celery worker process, never at import.
 
-    Importing this package (the webserver does, to queue tasks) must not open a connection: pymongo's monitor threads
-    would then outlive the import, and under eventlet one of them runs a hub whose thread crashes the interpreter's
-    shutdown. The webserver connects in `webserver.initialize`.
+    Importing this package (the webserver does, to queue tasks) must not open a connection; the webserver connects in
+    `webserver.initialize`.
     """
     connect_mongo('Celery_Worker')
 

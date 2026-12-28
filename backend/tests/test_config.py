@@ -60,12 +60,12 @@ def test_ignored_directories_name_the_thumbnail_directory(config_module):
     assert ".thumbnail" in config_module.Config.IGNORE_DIRECTORIES
 
 
-def test_gunicorn_takes_worker_connections_from_config(config_module):
+def test_gunicorn_takes_its_threads_from_config(config_module):
     path = Path(__file__).resolve().parent.parent / "webserver" / "gunicorn_config.py"
     spec = importlib.util.spec_from_file_location("gunicorn_config", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    assert module.worker_connections == config_module.Config.WORKER_CONNECTIONS
+    assert module.threads == config_module.Config.WORKER_THREADS
 
 
 @pytest.mark.parametrize("value, expected", [(None, False), ("false", False), ("true", True), ("1", True)])

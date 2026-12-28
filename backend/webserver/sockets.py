@@ -102,12 +102,12 @@ def annotating(data):
 
 
 @socketio.on('connect')
-def connect():
+def on_connect():
     logger.info(f'Socket connection created with {current_user.username}')
 
 
 @socketio.on('disconnect')
-def disconnect():
+def on_disconnect(reason):
     if current_user.is_authenticated:
         logger.info(f'Socket connection has been disconnected with {current_user.username}')
         image_id = session.get('annotating')

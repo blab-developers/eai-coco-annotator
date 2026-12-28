@@ -1,6 +1,5 @@
 import os
-import imantics as im
-
+import numpy as np
 
 from PIL import Image, ImageFile
 from mongoengine import *
@@ -8,6 +7,7 @@ from mongoengine import *
 from .events import Event, SessionEvent
 from .datasets import DatasetModel
 from .annotations import AnnotationModel
+from .categories import CategoryModel
 
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
@@ -140,8 +140,17 @@ class ImageModel(DynamicDocument):
             os.remove(path)
 
     def generate_thumbnail(self):
-        image = self().draw(color_by_category=True, bbox=False)
-        return Image.fromarray(image)
+        """The picture with every annotation drawn in its category's colour."""
+        with Image.open(self.path) as picture:
+            canvas = np.array(picture.convert("RGB"))
+
+        for annotation in AnnotationModel.objects(image_id=self.id, deleted=False).all():
+            category = CategoryModel.objects(id=annotation.category_id).first()
+            # An annotation outlives a category that was deleted for good
+            if category is not None and not annotation.is_empty():
+                annotation.draw(canvas, category.color, category.name)
+
+        return Image.fromarray(canvas)
 
     def flag_thumbnail(self, flag=True):
         """
@@ -176,15 +185,6 @@ class ImageModel(DynamicDocument):
             self._dataset = DatasetModel.objects(id=self.dataset_id).first()
         return self._dataset
 
-    def __call__(self):
-
-        image = im.Image.from_path(self.path)
-        for annotation in AnnotationModel.objects(image_id=self.id, deleted=False).all():
-            if not annotation.is_empty():
-                image.add(annotation())
-
-        return image
-    
     def can_delete(self, user):
         return user.can_delete(self.dataset)
     

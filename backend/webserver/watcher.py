@@ -23,6 +23,10 @@ class ImageFolderHandler(FileSystemEventHandler):
 
     def on_any_event(self, event):
 
+        # watchdog also reports files being opened and closed, which change nothing here
+        if event.event_type not in ("created", "modified", "moved", "deleted"):
+            return
+
         path = event.dest_path if event.event_type == "moved" else event.src_path
 
         if is_ignored(path):

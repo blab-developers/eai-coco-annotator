@@ -74,7 +74,7 @@ services:
     networks:
       - cocoannotator
   database:
-    image: mongo:4.0
+    image: mongo:7.0
     container_name: annotator_mongodb
     environment:
       - MONGO_DATA_DIR=/data/db
@@ -83,7 +83,7 @@ services:
       - "mongodb_data:/data/db"
     ports:
       - "27017:27017"
-    command: "mongod --smallfiles --logpath=/dev/null"
+    command: "mongod --logpath=/dev/null"
     networks:
       - cocoannotator
   messageq:
