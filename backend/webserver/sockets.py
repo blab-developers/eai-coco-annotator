@@ -10,6 +10,7 @@ from flask_socketio import (
     emit
 )
 from flask_login import current_user
+from socketio import KombuManager
 
 from database import ImageModel, SessionEvent
 from config import Config
@@ -19,6 +20,16 @@ logger = logging.getLogger('gunicorn.error')
 
 
 socketio = SocketIO()
+
+
+def client_manager():
+    """How the web server hears, through the broker, what workers send to socket clients.
+
+    Each listener gets a queue of its own, declared exclusive: RabbitMQ 4 refuses a queue that is neither durable nor
+    exclusive, which is the kind python-socketio declares by default. The channel is Flask-SocketIO's default, the one
+    `workers.socket_emitter` publishes on.
+    """
+    return KombuManager(Config.CELERY_BROKER_URL, channel='flask-socketio', queue_options={'exclusive': True})
 
 
 def authenticated_only(f):

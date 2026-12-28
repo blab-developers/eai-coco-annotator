@@ -91,10 +91,10 @@ class AnnotationId(Resource):
 
         image = current_user.images.filter(
             id=annotation.image_id, deleted=False).first()
-        image.flag_thumbnail()
-
         annotation.update(set__deleted=True,
                           set__deleted_date=datetime.datetime.now())
+        # After the deletion: a thumbnail drawn from here on must not include the annotation
+        image.flag_thumbnail()
         return {'success': True}
 
     @api.expect(update_annotation)

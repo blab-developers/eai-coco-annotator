@@ -11,7 +11,8 @@ python-engineio>=4.12
 python-socketio>=5.14
 simple-websocket>=1.1
 # Database and task queue
-celery>=5.5
+# 5.7 declares its remote control and event queues exclusive, as RabbitMQ 4 requires
+celery>=5.7
 mongoengine>=0.29
 pymongo>=4.10
 # Images and annotations: one cv2 wheel only, the release eai-core installs

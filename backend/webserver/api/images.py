@@ -2,7 +2,7 @@ from flask_restx import Namespace, Resource, reqparse
 from flask_login import login_required, current_user
 from werkzeug.datastructures import FileStorage
 from flask import send_file
-from mongoengine.errors import DoesNotExist, NotUniqueError
+from mongoengine.errors import DoesNotExist
 from werkzeug.utils import secure_filename
 
 from ..util import query_util, coco_util
@@ -15,8 +15,9 @@ from database import (
 
 from PIL import Image
 import datetime
-import os
 import io
+from pathlib import Path
+from uuid import uuid4
 
 
 api = Namespace('image', description='Image related operations')
@@ -91,21 +92,22 @@ class Images(Resource):
         filename = secure_filename(image.filename)
         if not filename:
             return {'message': 'invalid file name'}, 400
-        path = os.path.join(directory, filename)
+        path = Path(directory) / filename
 
-        if os.path.exists(path):
+        if path.exists():
             return {'message': 'file already exists'}, 400
 
-        pil_image = Image.open(io.BytesIO(image.read()))
-
-        pil_image.save(path)
+        # The file watcher must never see half a file: write under a name it ignores, then rename
+        partial = path.with_name(f".upload-{uuid4().hex}.part")
+        try:
+            with Image.open(io.BytesIO(image.read())) as pil_image:
+                pil_image.save(partial, Image.registered_extensions()[path.suffix.lower()])
+            partial.replace(path)
+        finally:
+            partial.unlink(missing_ok=True)
 
         image.close()
-        pil_image.close()
-        try:
-            db_image = ImageModel.create_from_path(path, dataset_id).save()
-        except NotUniqueError:
-            db_image = ImageModel.objects.get(path=path)
+        db_image, _ = ImageModel.register(str(path), dataset_id)
         generate_thumbnail(db_image)
         return db_image.id
 

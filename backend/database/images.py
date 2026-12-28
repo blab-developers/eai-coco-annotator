@@ -1,8 +1,12 @@
 import os
+from pathlib import Path
+from uuid import uuid4
+
 import numpy as np
 
 from PIL import Image, ImageFile
 from mongoengine import *
+from mongoengine.errors import NotUniqueError
 
 from .events import Event, SessionEvent
 from .datasets import DatasetModel
@@ -61,6 +65,22 @@ class ImageModel(DynamicDocument):
     regenerate_thumbnail = BooleanField(default=False)
 
     @classmethod
+    def register(cls, path, dataset_id=None):
+        """The record of the file at `path`, created if there is none. Returns (image, created).
+
+        An upload, the file watcher and a dataset scan can all see one new file at once. The unique index on `path`
+        lets exactly one of them create the record; the others get that record.
+        """
+        existing = cls.objects(path=path).first()
+        if existing is not None:
+            return existing, False
+
+        try:
+            return cls.create_from_path(path, dataset_id).save(), True
+        except NotUniqueError:
+            return cls.objects.get(path=path), False
+
+    @classmethod
     def create_from_path(cls, path, dataset_id=None):
 
         pil_image = Image.open(path)
@@ -95,13 +115,21 @@ class ImageModel(DynamicDocument):
 
     def thumbnail(self):
         """
-        Generates (if required) thumbnail
+        Generates the thumbnail if it is missing or flagged as out of date
         """
-        
         thumbnail_path = self.thumbnail_path()
 
-        if self.regenerate_thumbnail:
+        if not self.regenerate_thumbnail and thumbnail_path.is_file():
+            return None
 
+        # Clear the flag before reading the annotations, so a change made while this draws flags it again
+        self.update(regenerate_thumbnail=False)
+        self.regenerate_thumbnail = False
+
+        # The web server and a worker may draw the same thumbnail at once: write a private file, then rename it, so
+        # that no reader ever sees half a picture
+        partial = thumbnail_path.with_name(f".{uuid4().hex}.part")
+        try:
             pil_image = self.generate_thumbnail()
             pil_image = pil_image.convert("RGB")
 
@@ -110,34 +138,32 @@ class ImageModel(DynamicDocument):
 
             # Save as a jpeg to improve loading time
             # (note file extension will not match but allows for backwards compatibility)
-            pil_image.save(thumbnail_path, "JPEG", quality=80, optimize=True, progressive=True)
+            pil_image.save(partial, "JPEG", quality=80, optimize=True, progressive=True)
+            partial.replace(thumbnail_path)
+        except BaseException:
+            self.update(regenerate_thumbnail=True)
+            raise
+        finally:
+            partial.unlink(missing_ok=True)
 
-            self.update(is_modified=False)
-            return pil_image
+        self.update(is_modified=False)
+        return pil_image
 
     def open_thumbnail(self):
         """
-        Return thumbnail
+        Return the thumbnail, drawing it now if a worker has not done so yet
         """
-        thumbnail_path = self.thumbnail_path()
-        return Image.open(thumbnail_path)
+        self.thumbnail()
+        return Image.open(self.thumbnail_path())
 
     def thumbnail_path(self):
-        folders = self.path.split('/')
-        folders.insert(len(folders)-1, self.THUMBNAIL_DIRECTORY)
+        image_path = Path(self.path)
+        directory = image_path.parent / self.THUMBNAIL_DIRECTORY
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory / image_path.name
 
-        path = '/' + os.path.join(*folders)
-        directory = os.path.dirname(path)
-
-        if not os.path.exists(directory):
-            os.makedirs(directory)
-        
-        return path
-    
     def thumbnail_delete(self):
-        path = self.thumbnail_path()
-        if os.path.isfile(path):
-            os.remove(path)
+        self.thumbnail_path().unlink(missing_ok=True)
 
     def generate_thumbnail(self):
         """The picture with every annotation drawn in its category's colour."""

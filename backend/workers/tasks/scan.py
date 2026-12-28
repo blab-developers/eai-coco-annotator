@@ -44,17 +44,15 @@ def scan_dataset(task_id, dataset_id):
             path = os.path.join(root, file)
 
             if path.endswith(ImageModel.PATTERN):
-                db_image = ImageModel.objects(path=path).first()
-
-                if db_image is not None:
+                try:
+                    _, created = ImageModel.register(path, dataset.id)
+                except Exception as error:
+                    task.warning(f"Could not read {path}: {error}")
                     continue
 
-                try:
-                    ImageModel.create_from_path(path, dataset.id).save()
+                if created:
                     count += 1
                     task.info(f"New file found: {path}")
-                except:
-                    task.warning(f"Could not read {path}")
 
     [thumbnail_generate_single_image.delay(image.id) for image in ImageModel.objects(regenerate_thumbnail=True).all()]
 

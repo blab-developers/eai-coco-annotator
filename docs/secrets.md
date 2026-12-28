@@ -61,7 +61,7 @@ services:
     command: celery -A workers worker -l info
     secrets: [secret_key, celery_broker_url]
   messageq:
-    image: rabbitmq:3.13-alpine
+    image: rabbitmq:4-alpine
     secrets:
       - source: rabbitmq_default_user
         target: /etc/rabbitmq/conf.d/20-default-user.conf

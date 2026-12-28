@@ -18,7 +18,7 @@ from .watcher import run_watcher
 from .api import blueprint as api
 from .util import query_util, thumbnails
 from .authentication import login_manager
-from .sockets import socketio
+from .sockets import client_manager, socketio
 
 import threading
 import requests
@@ -42,7 +42,7 @@ def create_app():
 
     login_manager.init_app(flask)
     # The development client is proxied, so in development its origin is not this server's
-    socketio.init_app(flask, message_queue=Config.CELERY_BROKER_URL, async_mode='threading',
+    socketio.init_app(flask, client_manager=client_manager(), async_mode='threading',
                       cors_allowed_origins='*' if Config.DEBUG else None)
     flask.wsgi_app = ProxyFix(flask.wsgi_app, x_for=1, x_proto=1, x_host=1)
 

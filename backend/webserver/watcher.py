@@ -6,7 +6,10 @@ from config import Config
 from database import ImageModel
 from .util.thumbnails import generate_thumbnail
 
+import logging
 import re
+
+logger = logging.getLogger('gunicorn.error')
 
 
 def is_ignored(path):
@@ -48,22 +51,31 @@ class ImageFolderHandler(FileSystemEventHandler):
             return
         
         self._log(f'File {path} for {event.event_type}')
-        
-        image = ImageModel.objects(path=event.src_path).first()
 
-        if image is None and event.event_type != 'deleted':
-            self._log(f'Adding new file to database: {path}')
-            image = ImageModel.create_from_path(path).save()
-            generate_thumbnail(image)
-
-        elif event.event_type == 'moved':
-            self._log(f'Moving image from {event.src_path} to {path}')
-            image.update(path=path)
-            generate_thumbnail(image)
-
-        elif event.event_type == 'deleted':
+        if event.event_type == 'deleted':
             self._log(f'Deleting image from database {path}')
             ImageModel.objects(path=path).delete()
+            return
+
+        # A move from a path without a record (an upload's partial file, say) is a new file
+        moved = ImageModel.objects(path=event.src_path).first() if event.event_type == 'moved' else None
+        if moved is not None:
+            self._log(f'Moving image from {event.src_path} to {path}')
+            moved.update(path=path)
+            generate_thumbnail(moved)
+            return
+
+        image, created = ImageModel.register(path)
+        if created:
+            self._log(f'Added new file to database: {path}')
+            generate_thumbnail(image)
+
+    def dispatch(self, event):
+        """Log a failed event and carry on: an exception that leaves here ends the observer's thread for good."""
+        try:
+            super().dispatch(event)
+        except Exception:
+            logger.exception(f'{self.PREFIX} Could not handle {event}')
 
     def _log(self, message):
         print(f'{self.PREFIX} {message}', flush=True)
@@ -73,3 +85,4 @@ def run_watcher():
     observer = PollingObserver() if Config.FILE_WATCHER_POLLING else Observer()
     observer.schedule(ImageFolderHandler(), Config.DATASET_DIRECTORY, recursive=True)
     observer.start()
+    return observer
