@@ -1,0 +1,2 @@
+# The resolver that writes the lock files (refresh-locks.sh)
+uv>=0.14

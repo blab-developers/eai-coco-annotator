@@ -1,17 +1,19 @@
 # One image for COCO Annotator. The webserver and the workers are the same image: the container command chooses the role
 # (this CMD runs the webserver; the workers run `celery -A workers worker -l info`).
 
-FROM python:3.12-slim AS python-env
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS python-env
 
 # curl is what the deployment's health check runs
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace/
 
-COPY ./backend/requirements.txt /workspace/
-RUN pip install --no-cache-dir -r requirements.txt
+# Every package, transitive ones too, at the version and hash in the lock (refresh-locks.sh); wheels only, so no
+# package runs a build script or fetches build tools of its own.
+COPY ./backend/requirements.lock /workspace/
+RUN pip install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock
 
-FROM node:26-slim AS build-stage
+FROM node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS build-stage
 
 # Node 26 ships without Corepack, so fetch the Yarn release that client/package.json names, checked by digest.
 ADD --checksum=sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163 \

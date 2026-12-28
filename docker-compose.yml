@@ -48,7 +48,7 @@ services:
     networks:
       - cocoannotator
   messageq:
-    image: rabbitmq:4-alpine
+    image: rabbitmq:4-alpine@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
     container_name: annotator_message_q
     secrets:
       - source: rabbitmq_default_user
@@ -56,7 +56,7 @@ services:
     networks:
       - cocoannotator
   database:
-    image: mongo:7.0
+    image: mongo:7.0@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
     container_name: annotator_mongodb
     restart: always
     environment:

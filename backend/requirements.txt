@@ -25,6 +25,3 @@ watchdog>=6.0
 requests>=2.32.4
 # Validation of what the password reset reads and writes
 pydantic>=2.0
-# Tests
-pytest>=8.0
-pytest-order>=1.3

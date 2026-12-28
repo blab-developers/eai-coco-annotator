@@ -2,3 +2,5 @@
 .secrets
 **/__pycache__
 datasets/*
+client/node_modules
+client/dist

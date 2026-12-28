@@ -1,0 +1,4 @@
+# What the tests need on top of the runtime dependencies; they never enter the image
+-r requirements.txt
+pytest>=8.0
+pytest-order>=1.3
